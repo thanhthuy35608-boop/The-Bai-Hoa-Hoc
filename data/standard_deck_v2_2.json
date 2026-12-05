@@ -1,0 +1,1917 @@
+{
+  "schemaVersion": "2.2.0",
+  "deckId": "StandardDeckV2_2",
+  "name": "Bộ chuẩn Cân Bằng (Khuyên dùng)",
+  "description": "Cân bằng Phi kim & Kim loại giúp tổng hợp linh hoạt Nước, Muối ăn, Oxit sắt, Axit, Bazơ và Muối.",
+  "playstyle": "Toàn diện · Dễ làm quen",
+  "isLockedStandard": true,
+  "mainDeckSize": 40,
+  "extraDeckSize": 188,
+  "mainDeckBreakdown": {
+    "Element": 32,
+    "Spell": 5,
+    "Trap": 3
+  },
+  "mainDeckEntries": [
+    {
+      "cardCode": "HC22-001",
+      "sourceCardId": 1,
+      "name": "Hiđro",
+      "category": "Element",
+      "quantity": 5
+    },
+    {
+      "cardCode": "HC22-002",
+      "sourceCardId": 2,
+      "name": "Oxi",
+      "category": "Element",
+      "quantity": 5
+    },
+    {
+      "cardCode": "HC22-003",
+      "sourceCardId": 3,
+      "name": "Cacbon",
+      "category": "Element",
+      "quantity": 3
+    },
+    {
+      "cardCode": "HC22-005",
+      "sourceCardId": 5,
+      "name": "Clo",
+      "category": "Element",
+      "quantity": 3
+    },
+    {
+      "cardCode": "HC22-013",
+      "sourceCardId": 13,
+      "name": "Lưu huỳnh",
+      "category": "Element",
+      "quantity": 2
+    },
+    {
+      "cardCode": "HC22-004",
+      "sourceCardId": 4,
+      "name": "Natri",
+      "category": "Element",
+      "quantity": 3
+    },
+    {
+      "cardCode": "HC22-009",
+      "sourceCardId": 9,
+      "name": "Sắt",
+      "category": "Element",
+      "quantity": 3
+    },
+    {
+      "cardCode": "HC22-007",
+      "sourceCardId": 7,
+      "name": "Nhôm",
+      "category": "Element",
+      "quantity": 2
+    },
+    {
+      "cardCode": "HC22-010",
+      "sourceCardId": 10,
+      "name": "Đồng",
+      "category": "Element",
+      "quantity": 2
+    },
+    {
+      "cardCode": "HC22-014",
+      "sourceCardId": 14,
+      "name": "Canxi",
+      "category": "Element",
+      "quantity": 2
+    },
+    {
+      "cardCode": "HC22-006",
+      "sourceCardId": 6,
+      "name": "Magiê",
+      "category": "Element",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-008",
+      "sourceCardId": 8,
+      "name": "Kẽm",
+      "category": "Element",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-017",
+      "sourceCardId": 17,
+      "name": "Đun nóng",
+      "category": "Spell",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-018",
+      "sourceCardId": 18,
+      "name": "Axit loãng",
+      "category": "Spell",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-019",
+      "sourceCardId": 19,
+      "name": "Điện phân",
+      "category": "Spell",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-036",
+      "sourceCardId": 36,
+      "name": "Cân Bằng nguyên tử",
+      "category": "Balance",
+      "quantity": 2
+    },
+    {
+      "cardCode": "HC22-022",
+      "sourceCardId": 22,
+      "name": "Trung hòa",
+      "category": "Trap",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-024",
+      "sourceCardId": 24,
+      "name": "Kết tủa",
+      "category": "Trap",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-025",
+      "sourceCardId": 25,
+      "name": "Bảo toàn nguyên tử",
+      "category": "Trap",
+      "quantity": 1
+    }
+  ],
+  "extraDeckEntries": [
+    {
+      "cardCode": "HC22-026",
+      "sourceCardId": 26,
+      "name": "Nước",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-027",
+      "sourceCardId": 27,
+      "name": "Muối ăn",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-028",
+      "sourceCardId": 28,
+      "name": "Khí cacbonic",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-029",
+      "sourceCardId": 29,
+      "name": "Magiê oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-030",
+      "sourceCardId": 30,
+      "name": "Sắt(III) oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-031",
+      "sourceCardId": 31,
+      "name": "Axit clohiđric",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-032",
+      "sourceCardId": 32,
+      "name": "Natri hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-033",
+      "sourceCardId": 33,
+      "name": "Canxi cacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-034",
+      "sourceCardId": 34,
+      "name": "Đồng(II) sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-035",
+      "sourceCardId": 35,
+      "name": "Canxi hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-038",
+      "sourceCardId": 38,
+      "name": "Natri oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-039",
+      "sourceCardId": 39,
+      "name": "Canxi oxit (Vôi sống)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-040",
+      "sourceCardId": 40,
+      "name": "Nhôm oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-041",
+      "sourceCardId": 41,
+      "name": "Kẽm oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-042",
+      "sourceCardId": 42,
+      "name": "Sắt(II) oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-043",
+      "sourceCardId": 43,
+      "name": "Oxit sắt từ",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-044",
+      "sourceCardId": 44,
+      "name": "Đồng(II) oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-045",
+      "sourceCardId": 45,
+      "name": "Bạc oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-046",
+      "sourceCardId": 46,
+      "name": "Crom(III) oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-047",
+      "sourceCardId": 47,
+      "name": "Cacbon oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-048",
+      "sourceCardId": 48,
+      "name": "Lưu huỳnh đioxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-049",
+      "sourceCardId": 49,
+      "name": "Lưu huỳnh trioxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-050",
+      "sourceCardId": 50,
+      "name": "Nitơ đioxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-051",
+      "sourceCardId": 51,
+      "name": "Đinitơ pentaoxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-052",
+      "sourceCardId": 52,
+      "name": "Axit sunfuric",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-053",
+      "sourceCardId": 53,
+      "name": "Axit sunfurơ",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-054",
+      "sourceCardId": 54,
+      "name": "Axit nitric",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-055",
+      "sourceCardId": 55,
+      "name": "Axit cacbonic",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-056",
+      "sourceCardId": 56,
+      "name": "Axit sunfuhiđric",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-057",
+      "sourceCardId": 57,
+      "name": "Magiê hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-058",
+      "sourceCardId": 58,
+      "name": "Nhôm hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-059",
+      "sourceCardId": 59,
+      "name": "Kẽm hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-060",
+      "sourceCardId": 60,
+      "name": "Sắt(II) hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-061",
+      "sourceCardId": 61,
+      "name": "Sắt(III) hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-062",
+      "sourceCardId": 62,
+      "name": "Đồng(II) hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-063",
+      "sourceCardId": 63,
+      "name": "Crom(III) hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-064",
+      "sourceCardId": 64,
+      "name": "Canxi clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-065",
+      "sourceCardId": 65,
+      "name": "Magiê clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-066",
+      "sourceCardId": 66,
+      "name": "Nhôm clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-067",
+      "sourceCardId": 67,
+      "name": "Kẽm clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-068",
+      "sourceCardId": 68,
+      "name": "Sắt(II) clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-069",
+      "sourceCardId": 69,
+      "name": "Sắt(III) clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-070",
+      "sourceCardId": 70,
+      "name": "Đồng(II) clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-071",
+      "sourceCardId": 71,
+      "name": "Bạc clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-072",
+      "sourceCardId": 72,
+      "name": "Crom(III) clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-073",
+      "sourceCardId": 73,
+      "name": "Natri sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-074",
+      "sourceCardId": 74,
+      "name": "Magiê sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-075",
+      "sourceCardId": 75,
+      "name": "Nhôm sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-076",
+      "sourceCardId": 76,
+      "name": "Kẽm sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-077",
+      "sourceCardId": 77,
+      "name": "Sắt(II) sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-078",
+      "sourceCardId": 78,
+      "name": "Sắt(III) sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-079",
+      "sourceCardId": 79,
+      "name": "Canxi sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-080",
+      "sourceCardId": 80,
+      "name": "Natri cacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-081",
+      "sourceCardId": 81,
+      "name": "Natri hiđrocacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-082",
+      "sourceCardId": 82,
+      "name": "Magiê cacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-083",
+      "sourceCardId": 83,
+      "name": "Canxi hiđrocacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-084",
+      "sourceCardId": 84,
+      "name": "Bạc nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-085",
+      "sourceCardId": 85,
+      "name": "Natri nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-086",
+      "sourceCardId": 86,
+      "name": "Đồng(II) nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-087",
+      "sourceCardId": 87,
+      "name": "Amoni clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-088",
+      "sourceCardId": 88,
+      "name": "Amoni nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-089",
+      "sourceCardId": 89,
+      "name": "Sắt(II) sunfua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-090",
+      "sourceCardId": 90,
+      "name": "Đồng(II) sunfua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-091",
+      "sourceCardId": 91,
+      "name": "Amoniac",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-092",
+      "sourceCardId": 92,
+      "name": "Khí mêtan",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-093",
+      "sourceCardId": 93,
+      "name": "Hiđro peoxit (Nước oxi già)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-103",
+      "sourceCardId": 103,
+      "name": "Kali oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-104",
+      "sourceCardId": 104,
+      "name": "Bari oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-105",
+      "sourceCardId": 105,
+      "name": "Điphotpho pentaoxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-106",
+      "sourceCardId": 106,
+      "name": "Điphotpho trioxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-107",
+      "sourceCardId": 107,
+      "name": "Mangan(IV) oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-108",
+      "sourceCardId": 108,
+      "name": "Mangan(II) oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-109",
+      "sourceCardId": 109,
+      "name": "Đimangan heptaoxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-110",
+      "sourceCardId": 110,
+      "name": "Thủy ngân(II) oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-111",
+      "sourceCardId": 111,
+      "name": "Chì(II) oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-112",
+      "sourceCardId": 112,
+      "name": "Chì(IV) oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-113",
+      "sourceCardId": 113,
+      "name": "Oxit chì đỏ (Minium)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-114",
+      "sourceCardId": 114,
+      "name": "Nitơ oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-115",
+      "sourceCardId": 115,
+      "name": "Đinitơ oxit (Khí cười)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-116",
+      "sourceCardId": 116,
+      "name": "Đồng(I) oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-117",
+      "sourceCardId": 117,
+      "name": "Crom(VI) oxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-118",
+      "sourceCardId": 118,
+      "name": "Natri peoxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-119",
+      "sourceCardId": 119,
+      "name": "Axit photphoric",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-120",
+      "sourceCardId": 120,
+      "name": "Axit flohiđric",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-121",
+      "sourceCardId": 121,
+      "name": "Axit bromhiđric",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-122",
+      "sourceCardId": 122,
+      "name": "Axit iothiđric",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-123",
+      "sourceCardId": 123,
+      "name": "Axit hipoclorơ",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-124",
+      "sourceCardId": 124,
+      "name": "Axit cloric",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-125",
+      "sourceCardId": 125,
+      "name": "Axit nitrơ",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-126",
+      "sourceCardId": 126,
+      "name": "Axit cromic",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-127",
+      "sourceCardId": 127,
+      "name": "Kali hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-128",
+      "sourceCardId": 128,
+      "name": "Bari hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-129",
+      "sourceCardId": 129,
+      "name": "Chì(II) hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-130",
+      "sourceCardId": 130,
+      "name": "Mangan(II) hiđroxit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-131",
+      "sourceCardId": 131,
+      "name": "Kali clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-132",
+      "sourceCardId": 132,
+      "name": "Bari clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-133",
+      "sourceCardId": 133,
+      "name": "Mangan(II) clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-134",
+      "sourceCardId": 134,
+      "name": "Chì(II) clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-135",
+      "sourceCardId": 135,
+      "name": "Thủy ngân(II) clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-136",
+      "sourceCardId": 136,
+      "name": "Vàng(III) clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-137",
+      "sourceCardId": 137,
+      "name": "Crom(II) clorua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-138",
+      "sourceCardId": 138,
+      "name": "Natri florua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-139",
+      "sourceCardId": 139,
+      "name": "Kali florua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-140",
+      "sourceCardId": 140,
+      "name": "Canxi florua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-141",
+      "sourceCardId": 141,
+      "name": "Magiê florua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-142",
+      "sourceCardId": 142,
+      "name": "Bari florua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-143",
+      "sourceCardId": 143,
+      "name": "Nhôm florua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-144",
+      "sourceCardId": 144,
+      "name": "Natri bromua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-145",
+      "sourceCardId": 145,
+      "name": "Kali bromua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-146",
+      "sourceCardId": 146,
+      "name": "Bạc bromua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-147",
+      "sourceCardId": 147,
+      "name": "Canxi bromua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-148",
+      "sourceCardId": 148,
+      "name": "Magiê bromua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-149",
+      "sourceCardId": 149,
+      "name": "Sắt(II) bromua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-150",
+      "sourceCardId": 150,
+      "name": "Sắt(III) bromua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-151",
+      "sourceCardId": 151,
+      "name": "Bari bromua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-152",
+      "sourceCardId": 152,
+      "name": "Natri iotua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-153",
+      "sourceCardId": 153,
+      "name": "Kali iotua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-154",
+      "sourceCardId": 154,
+      "name": "Bạc iotua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-155",
+      "sourceCardId": 155,
+      "name": "Chì(II) iotua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-156",
+      "sourceCardId": 156,
+      "name": "Thủy ngân(II) iotua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-157",
+      "sourceCardId": 157,
+      "name": "Kẽm iotua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-158",
+      "sourceCardId": 158,
+      "name": "Bari iotua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-159",
+      "sourceCardId": 159,
+      "name": "Kali sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-160",
+      "sourceCardId": 160,
+      "name": "Bari sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-161",
+      "sourceCardId": 161,
+      "name": "Chì(II) sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-162",
+      "sourceCardId": 162,
+      "name": "Mangan(II) sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-163",
+      "sourceCardId": 163,
+      "name": "Bạc sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-164",
+      "sourceCardId": 164,
+      "name": "Crom(III) sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-165",
+      "sourceCardId": 165,
+      "name": "Amoni sunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-166",
+      "sourceCardId": 166,
+      "name": "Natri hiđrosunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-167",
+      "sourceCardId": 167,
+      "name": "Kali hiđrosunfat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-168",
+      "sourceCardId": 168,
+      "name": "Natri sunfit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-169",
+      "sourceCardId": 169,
+      "name": "Kali sunfit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-170",
+      "sourceCardId": 170,
+      "name": "Canxi sunfit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-171",
+      "sourceCardId": 171,
+      "name": "Bari sunfit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-172",
+      "sourceCardId": 172,
+      "name": "Kali cacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-173",
+      "sourceCardId": 173,
+      "name": "Kali hiđrocacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-174",
+      "sourceCardId": 174,
+      "name": "Bari cacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-175",
+      "sourceCardId": 175,
+      "name": "Bari hiđrocacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-176",
+      "sourceCardId": 176,
+      "name": "Chì(II) cacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-177",
+      "sourceCardId": 177,
+      "name": "Kẽm cacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-178",
+      "sourceCardId": 178,
+      "name": "Sắt(II) cacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-179",
+      "sourceCardId": 179,
+      "name": "Mangan(II) cacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-180",
+      "sourceCardId": 180,
+      "name": "Amoni cacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-181",
+      "sourceCardId": 181,
+      "name": "Amoni hiđrocacbonat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-182",
+      "sourceCardId": 182,
+      "name": "Kali nitrat (Diêm tiêu)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-183",
+      "sourceCardId": 183,
+      "name": "Canxi nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-184",
+      "sourceCardId": 184,
+      "name": "Magiê nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-185",
+      "sourceCardId": 185,
+      "name": "Nhôm nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-186",
+      "sourceCardId": 186,
+      "name": "Kẽm nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-187",
+      "sourceCardId": 187,
+      "name": "Sắt(II) nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-188",
+      "sourceCardId": 188,
+      "name": "Sắt(III) nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-189",
+      "sourceCardId": 189,
+      "name": "Bari nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-190",
+      "sourceCardId": 190,
+      "name": "Chì(II) nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-191",
+      "sourceCardId": 191,
+      "name": "Thủy ngân(II) nitrat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-192",
+      "sourceCardId": 192,
+      "name": "Natri photphat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-193",
+      "sourceCardId": 193,
+      "name": "Kali photphat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-194",
+      "sourceCardId": 194,
+      "name": "Canxi photphat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-195",
+      "sourceCardId": 195,
+      "name": "Canxi đihiđrophotphat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-196",
+      "sourceCardId": 196,
+      "name": "Canxi hiđrophotphat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-197",
+      "sourceCardId": 197,
+      "name": "Bạc photphat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-198",
+      "sourceCardId": 198,
+      "name": "Bari photphat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-199",
+      "sourceCardId": 199,
+      "name": "Sắt(III) photphat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-200",
+      "sourceCardId": 200,
+      "name": "Amoni photphat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-201",
+      "sourceCardId": 201,
+      "name": "Natri sunfua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-202",
+      "sourceCardId": 202,
+      "name": "Kali sunfua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-203",
+      "sourceCardId": 203,
+      "name": "Bari sunfua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-204",
+      "sourceCardId": 204,
+      "name": "Kẽm sunfua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-205",
+      "sourceCardId": 205,
+      "name": "Chì(II) sunfua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-206",
+      "sourceCardId": 206,
+      "name": "Thủy ngân(II) sunfua (Thần sa)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-207",
+      "sourceCardId": 207,
+      "name": "Bạc sunfua",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-208",
+      "sourceCardId": 208,
+      "name": "Kali pemanganat (Thuốc tím)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-209",
+      "sourceCardId": 209,
+      "name": "Kali manganat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-210",
+      "sourceCardId": 210,
+      "name": "Kali đicromat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-211",
+      "sourceCardId": 211,
+      "name": "Kali cromat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-212",
+      "sourceCardId": 212,
+      "name": "Kali clorat",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-213",
+      "sourceCardId": 213,
+      "name": "Natri hipoclorit (Nước Gia-ven)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-214",
+      "sourceCardId": 214,
+      "name": "Canxi hipoclorit",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-215",
+      "sourceCardId": 215,
+      "name": "Sắt(II) đisunfua (Quặng pirit sắt)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-216",
+      "sourceCardId": 216,
+      "name": "Canxi cacbua (Đất đèn)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-217",
+      "sourceCardId": 217,
+      "name": "Photphin",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-218",
+      "sourceCardId": 218,
+      "name": "Etilen",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-219",
+      "sourceCardId": 219,
+      "name": "Axetilen",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-220",
+      "sourceCardId": 220,
+      "name": "Rượu etylic (Etanol)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-221",
+      "sourceCardId": 221,
+      "name": "Axit axetic",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-222",
+      "sourceCardId": 222,
+      "name": "Glucozơ",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-223",
+      "sourceCardId": 223,
+      "name": "Saccarozơ (Đường mía)",
+      "category": "Compound",
+      "quantity": 1
+    },
+    {
+      "cardCode": "HC22-224",
+      "sourceCardId": 224,
+      "name": "Urê",
+      "category": "Compound",
+      "quantity": 1
+    }
+  ],
+  "presetDecks": [
+    {
+      "deckId": "StandardDeckV2_2",
+      "name": "Bộ chuẩn Cân Bằng (Khuyên dùng)",
+      "description": "Cân bằng Phi kim & Kim loại giúp tổng hợp linh hoạt Nước, Muối ăn, Oxit sắt, Axit, Bazơ và Muối.",
+      "playstyle": "Toàn diện · Dễ làm quen",
+      "isLockedStandard": true,
+      "mainDeckSize": 40,
+      "extraDeckSize": 188,
+      "mainDeckBreakdown": {
+        "Element": 32,
+        "Spell": 5,
+        "Trap": 3
+      },
+      "mainDeckEntries": [
+        {
+          "cardCode": "HC22-001",
+          "sourceCardId": 1,
+          "name": "Hiđro",
+          "category": "Element",
+          "quantity": 5
+        },
+        {
+          "cardCode": "HC22-002",
+          "sourceCardId": 2,
+          "name": "Oxi",
+          "category": "Element",
+          "quantity": 5
+        },
+        {
+          "cardCode": "HC22-003",
+          "sourceCardId": 3,
+          "name": "Cacbon",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-005",
+          "sourceCardId": 5,
+          "name": "Clo",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-013",
+          "sourceCardId": 13,
+          "name": "Lưu huỳnh",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-004",
+          "sourceCardId": 4,
+          "name": "Natri",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-009",
+          "sourceCardId": 9,
+          "name": "Sắt",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-007",
+          "sourceCardId": 7,
+          "name": "Nhôm",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-010",
+          "sourceCardId": 10,
+          "name": "Đồng",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-014",
+          "sourceCardId": 14,
+          "name": "Canxi",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-006",
+          "sourceCardId": 6,
+          "name": "Magiê",
+          "category": "Element",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-008",
+          "sourceCardId": 8,
+          "name": "Kẽm",
+          "category": "Element",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-017",
+          "sourceCardId": 17,
+          "name": "Đun nóng",
+          "category": "Spell",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-018",
+          "sourceCardId": 18,
+          "name": "Axit loãng",
+          "category": "Spell",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-019",
+          "sourceCardId": 19,
+          "name": "Điện phân",
+          "category": "Spell",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-036",
+          "sourceCardId": 36,
+          "name": "Cân Bằng nguyên tử",
+          "category": "Balance",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-022",
+          "sourceCardId": 22,
+          "name": "Trung hòa",
+          "category": "Trap",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-024",
+          "sourceCardId": 24,
+          "name": "Kết tủa",
+          "category": "Trap",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-025",
+          "sourceCardId": 25,
+          "name": "Bảo toàn nguyên tử",
+          "category": "Trap",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "deckId": "StandardDeck_OxideAssault",
+      "name": "Bộ chuẩn Oxit & Nhiệt Luyện",
+      "description": "Tập trung phản ứng oxi hóa – đun nóng tạo FeO, Fe₂O₃, Fe₃O₄, MgO, Al₂O₃, CuO, SO₂, CO₂ áp đảo chỉ số sân.",
+      "playstyle": "Tấn công & Phòng thủ Oxit",
+      "isLockedStandard": true,
+      "mainDeckSize": 40,
+      "extraDeckSize": 188,
+      "mainDeckBreakdown": {
+        "Element": 32,
+        "Spell": 5,
+        "Trap": 3
+      },
+      "mainDeckEntries": [
+        {
+          "cardCode": "HC22-002",
+          "sourceCardId": 2,
+          "name": "Oxi",
+          "category": "Element",
+          "quantity": 5
+        },
+        {
+          "cardCode": "HC22-001",
+          "sourceCardId": 1,
+          "name": "Hiđro",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-003",
+          "sourceCardId": 3,
+          "name": "Cacbon",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-013",
+          "sourceCardId": 13,
+          "name": "Lưu huỳnh",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-005",
+          "sourceCardId": 5,
+          "name": "Clo",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-009",
+          "sourceCardId": 9,
+          "name": "Sắt",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-007",
+          "sourceCardId": 7,
+          "name": "Nhôm",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-010",
+          "sourceCardId": 10,
+          "name": "Đồng",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-006",
+          "sourceCardId": 6,
+          "name": "Magiê",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-008",
+          "sourceCardId": 8,
+          "name": "Kẽm",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-014",
+          "sourceCardId": 14,
+          "name": "Canxi",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-016",
+          "sourceCardId": 16,
+          "name": "Crom",
+          "category": "Element",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-099",
+          "sourceCardId": 99,
+          "name": "Mangan",
+          "category": "Element",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-017",
+          "sourceCardId": 17,
+          "name": "Đun nóng",
+          "category": "Spell",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-018",
+          "sourceCardId": 18,
+          "name": "Axit loãng",
+          "category": "Spell",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-021",
+          "sourceCardId": 21,
+          "name": "Sơn bảo vệ",
+          "category": "Spell",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-036",
+          "sourceCardId": 36,
+          "name": "Cân Bằng nguyên tử",
+          "category": "Balance",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-023",
+          "sourceCardId": 23,
+          "name": "Ngăn gỉ",
+          "category": "Trap",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-024",
+          "sourceCardId": 24,
+          "name": "Kết tủa",
+          "category": "Trap",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-025",
+          "sourceCardId": 25,
+          "name": "Bảo toàn nguyên tử",
+          "category": "Trap",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "deckId": "StandardDeck_AcidBaseControl",
+      "name": "Bộ chuẩn Axit–Bazơ & Muối",
+      "description": "Kiểm soát bàn đấu bằng HCl, H₂SO₄, HNO₃, NaOH, KOH, Ca(OH)₂, muối kết tủa AgCl/BaSO₄/CaCO₃ và Axit loãng.",
+      "playstyle": "Kiểm soát · Phản ứng trao đổi",
+      "isLockedStandard": true,
+      "mainDeckSize": 40,
+      "extraDeckSize": 188,
+      "mainDeckBreakdown": {
+        "Element": 32,
+        "Spell": 5,
+        "Trap": 3
+      },
+      "mainDeckEntries": [
+        {
+          "cardCode": "HC22-001",
+          "sourceCardId": 1,
+          "name": "Hiđro",
+          "category": "Element",
+          "quantity": 5
+        },
+        {
+          "cardCode": "HC22-002",
+          "sourceCardId": 2,
+          "name": "Oxi",
+          "category": "Element",
+          "quantity": 5
+        },
+        {
+          "cardCode": "HC22-005",
+          "sourceCardId": 5,
+          "name": "Clo",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-013",
+          "sourceCardId": 13,
+          "name": "Lưu huỳnh",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-015",
+          "sourceCardId": 15,
+          "name": "Nitơ",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-003",
+          "sourceCardId": 3,
+          "name": "Cacbon",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-004",
+          "sourceCardId": 4,
+          "name": "Natri",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-014",
+          "sourceCardId": 14,
+          "name": "Canxi",
+          "category": "Element",
+          "quantity": 3
+        },
+        {
+          "cardCode": "HC22-098",
+          "sourceCardId": 98,
+          "name": "Kali",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-102",
+          "sourceCardId": 102,
+          "name": "Bari",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-011",
+          "sourceCardId": 11,
+          "name": "Bạc",
+          "category": "Element",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-010",
+          "sourceCardId": 10,
+          "name": "Đồng",
+          "category": "Element",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-018",
+          "sourceCardId": 18,
+          "name": "Axit loãng",
+          "category": "Spell",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-020",
+          "sourceCardId": 20,
+          "name": "Quỳ tím",
+          "category": "Spell",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-036",
+          "sourceCardId": 36,
+          "name": "Cân Bằng nguyên tử",
+          "category": "Balance",
+          "quantity": 2
+        },
+        {
+          "cardCode": "HC22-022",
+          "sourceCardId": 22,
+          "name": "Trung hòa",
+          "category": "Trap",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-024",
+          "sourceCardId": 24,
+          "name": "Kết tủa",
+          "category": "Trap",
+          "quantity": 1
+        },
+        {
+          "cardCode": "HC22-025",
+          "sourceCardId": 25,
+          "name": "Bảo toàn nguyên tử",
+          "category": "Trap",
+          "quantity": 1
+        }
+      ]
+    }
+  ]
+}

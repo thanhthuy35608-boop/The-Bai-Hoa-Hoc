@@ -1,0 +1,36 @@
+@startuml Sequence_AtomicSynthesis
+title Sơ đồ Tuần tự: Tổng hợp Hợp chất Nguyên tử & Cân Bằng CB-∞ (TV1)
+skinparam shadowing false
+
+actor "Player (Client)" as P
+participant "MatchArenaPage\n(SynthesisModal)" as UI
+participant "MatchesController" as API
+participant "RuleEngine" as RE
+participant "SynthesisResolver" as SR
+participant "EffectResolver" as ER
+participant "MatchEventPublisher\n(Observer)" as OBS
+
+P -> UI : Chọn công thức Extra Deck (vd Fe2O3)\nvà chọn nguyên liệu (Fe, O, CB-∞)
+UI -> API : POST /api/matches/{id}/commands\n(SynthesizeCompoundCommand + ActionId)
+API -> RE : ExecuteCommand(session, cmd, utcNow)
+RE -> RE : IdempotencyCheck(ActionId)\n& TurnPhaseState.EnsureAllowed(SynthesizeCompound)
+RE -> SR : ValidateAndPlan(actor, "HC22-030", [Fe, O], CB-∞)
+SR -> SR : Kiểm tra bản sao Extra Deck,\nđiều kiện Đun nóng, đủ nguyên tố bắt buộc,\nphân loại Đơn giản/Phức tạp & ô sân
+
+alt Thiếu nguyên tố / thiếu CB-∞ / sai quy tắc
+  SR -->> RE : throw InsufficientSynthesisMaterialsException
+  RE -->> API : 0 lá bị trừ (Atomic Rollback 100%)
+  API -->> UI : HTTP 400 { errorCode, message }
+  UI -->> P : Hiển thị thông báo lỗi lịch sự
+else Hợp lệ 100%
+  SR -->> RE : SynthesisPlan
+  RE -> SR : ExecuteAtomic(actor, plan, position)
+  SR -> SR : Chuyển nguyên liệu + CB-∞ vào Mộ\nĐặt Hợp chất lên sân & lưu Provenance (Điện phân)
+  RE -> ER : ApplyOnSynthesisTriggers(actor, opponent, compound)
+  ER -->> RE : Ghi nhận hiệu ứng triệu hồi / bẫy Kết tủa
+  RE -> OBS : Publish(CompoundSynthesizedEvent)
+  RE -->> API : Version++ & MatchSnapshotDto
+  API -->> UI : HTTP 200 (MatchSnapshotDto mới)
+  UI -->> P : Cập nhật sân đấu & phát SFX Tổng hợp
+end
+@enduml

@@ -1,0 +1,29 @@
+# Git & OS
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+
+# .NET build artifacts & tests
+**/bin/
+**/obj/
+TestResults/
+tests/
+docs/
+
+# Local databases, saves, logs & env files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.log
+saves/
+.env
+.env.*
+src/ChemistryCardGame.WebApi/appsettings.Development.json
+src/ChemistryCardGame.WebApi/appsettings.Local.json
+
+# Node & built frontend (Stage 1 builds fresh wwwroot inside Docker)
+src/ChemistryCardGame.Client/node_modules/
+src/ChemistryCardGame.Client/dist/
+src/ChemistryCardGame.WebApi/wwwroot/

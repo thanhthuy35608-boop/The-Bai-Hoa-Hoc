@@ -1,0 +1,43 @@
+# .NET Build Artifacts
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+TestResults/
+coverage/
+*.trx
+
+# Databases & Local Runtime Data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+saves/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+appsettings.Development.json
+appsettings.Local.json
+
+# Node / React / Vite
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Unity / Misc IDE / OS Junk
+Library/
+Temp/
+Logs/
+.DS_Store
+Thumbs.db
+*.log

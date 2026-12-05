@@ -1,0 +1,70 @@
+@startuml PackageDiagram
+title Hóa Học Chiến Thuật — Kiến Trúc Phân Tầng Clean Architecture & Ranh Giới TV1 ↔ TV2
+skinparam shadowing false
+
+package "Presentation Layer (React + TypeScript + Vite)" as Client #EBF8FF {
+  package "TV1 Arena UI" {
+    [MatchArenaPage]
+    [SynthesisModal]
+    [ChallengeQuestionModal]
+  }
+  package "TV2 Lobby & Catalog UI" {
+    [AuthPage / ProfilePage]
+    [Matchmaking / RoomLobby]
+    [DeckCatalogPage / AudioService]
+  }
+}
+
+package "Transport & Composition Root (ChemistryCardGame.WebApi)" as WebApi #F3E8FF {
+  [REST Controllers]
+  [SignalR GameHub]
+  [GlobalExceptionMiddleware]
+  [Program.cs (DI Composition Root)]
+}
+
+package "Application Use Cases (ChemistryCardGame.Application)" as App #ECFDF5 {
+  [MatchOrchestratorService (TV1/Bridge)]
+  [AuthAndProfileService (TV2)]
+  [RoomAndMatchmakingService (TV2)]
+  [Ports / Interfaces (IPlayerRepository, ISaveStorage...)]
+}
+
+package "Infrastructure Adapters (ChemistryCardGame.Infrastructure)" as Infra #FFF7ED {
+  [GameDbContext + EF SQLite Repositories]
+  [JsonGameDataCatalog (data/*.json)]
+  [JsonMatchSaveStorage (ISaveStorage)]
+  [Pbkdf2PasswordHasher & JwtTokenGenerator]
+}
+
+package "Pure OOP Domain Core (ChemistryCardGame.Core — 0% Web/DB/UI)" as Core #FEF9C3 {
+  package "TV1 Gameplay Core" {
+    [CardDefinition Hierarchy & CardInstance]
+    [MatchSession / DuelBoard / LifePointManager]
+    [RuleEngine / Synthesis / Combat / Effect / Question]
+    [TurnPhaseState & GameCommands]
+  }
+  package "TV2 Player/Deck/Room/AI Core" {
+    [CardFactory / DeckValidator / DeckShuffler]
+    [PlayerAccount / MatchRoom / MatchmakingEngine]
+    [EasyAiStrategy / HardAiStrategy / MatchEventPublisher]
+  }
+}
+
+package "Shared Contracts (ChemistryCardGame.Contracts)" as Contracts #F1F5F9 {
+  [Enums & DTOs]
+  [IGameEvent / IGameEventPublisher]
+  [ChemistryGameException Hierarchy]
+}
+
+Client --> WebApi : HTTP REST + SignalR WS
+WebApi --> App
+WebApi --> Infra
+WebApi --> Core
+WebApi --> Contracts
+App --> Core
+App --> Contracts
+Infra ..|> App : implements Ports
+Infra --> Core
+Infra --> Contracts
+Core --> Contracts : 0 circular deps
+@enduml

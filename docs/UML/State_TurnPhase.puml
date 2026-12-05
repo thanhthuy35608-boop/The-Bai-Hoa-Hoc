@@ -1,0 +1,52 @@
+@startuml State_TurnPhase
+title Sơ đồ Trạng thái Vòng đời Pha Lượt (TV1 — GoF State Pattern: ITurnPhaseState)
+skinparam shadowing false
+
+[*] --> Action : Bắt đầu Lượt 1\n(Người đi trước bỏ qua bước rút)
+
+state Draw {
+  Draw : Rút 1 lá đầu lượt (từ Lượt 2)
+  Draw : Guard: chỉ cho phép Surrender
+}
+
+state Action {
+  Action : Đặt <=1 Nguyên tố (<=3 ô)
+  Action : Kích hoạt <=1 Phép hoặc úp <=1 Bẫy (<=1 ô)
+  Action : Tổng hợp Hợp chất (Atomic)
+  Action : Đổi thế Công/Thủ <=1 lần/lá
+  Action : Kích hoạt <=1 Thử Thách (<=3/trận)
+}
+
+state ChallengePending {
+  ChallengePending : Đồng hồ 20 giây (nằm trong 60s lượt)
+  ChallengePending : Guard: CHẶN Play/Synthesize/Attack/EndTurn
+  ChallengePending : Chỉ cho phép AnswerChallenge hoặc Surrender
+}
+
+state Battle {
+  Battle : Guard: cấm tấn công ở Lượt 1
+  Battle : Mỗi lá thế Công tấn công <=1 lần
+  Battle : Guard: chặn đổi thế sau khi tấn công
+}
+
+state Finished {
+  Finished : Guard: chặn mọi lệnh gameplay
+  Finished : Ghi MatchHistory & ELO
+}
+
+Action --> ChallengePending : ActivateChallenge()\n[usedTurn < 1 && usedMatch < 3]
+ChallengePending --> Action : AnswerChallenge() hoặc Hết 20s\n[+300 LP nếu đúng, trần 5000]
+
+Action --> Battle : EnterBattlePhase() / Attack()\n[TurnNumber >= 2]
+Action --> Draw : EndTurn() hoặc Hết 60s\n[chuyển người chơi kế tiếp]
+Battle --> Draw : EndTurn() hoặc Hết 60s\n[chuyển người chơi kế tiếp]
+
+Draw --> Action : MainDeck còn bài (rút 1 lá)
+Draw --> Finished : MainDeck rỗng (Deck-out → so LP)
+
+Action --> Finished : LP <= 0 / Surrender / Hết 30 phút
+Battle --> Finished : LP <= 0 / Surrender / Hết 30 phút
+ChallengePending --> Finished : Surrender / Hết 30 phút
+
+Finished --> [*]
+@enduml

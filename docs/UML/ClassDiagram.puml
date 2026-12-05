@@ -1,0 +1,278 @@
+@startuml ClassDiagram
+title Hóa Học Chiến Thuật (V2.2 - Nhóm 02 người) — Sơ đồ Lớp Tổng Hợp (26 Lớp Thực Chất · Đủ 6 Quan Hệ UML)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+
+package "TV1 — Gameplay Domain & Rule Engine (ChemistryCardGame.Core)" #EEF6FF {
+  abstract class CardDefinition {
+    +CardCode: string
+    +SourceCardId: int
+    +Name: string
+    +Formula: string
+    +BaseAtk: int
+    +BaseDef: int
+    +GraphicTier: CardGraphicTier
+    +{abstract} Category: CardCategory
+    +CanOccupyMonsterSlot(): bool
+    +CanBeSynthesisMaterial(): bool
+    +IsBalanceWildcard(): bool
+  }
+
+  class ElementCard {
+    +ElementSymbol: string
+    +IsMetalBeforeHydrogen: bool
+    +IsValidDiluteAcidTarget: bool
+  }
+  class CompoundCard {
+    +Recipe: SynthesisRecipe
+  }
+  class SynthesisRecipe {
+    +Formula: string
+    +ElementCounts: IReadOnlyDictionary
+    +IsComplex: bool
+    +RequiresBalanceCard: bool
+    +RequiresHeating: bool
+  }
+  class SpellCard
+  class TrapCard
+  class BalanceCard {
+    +AllowsUnlimitedAtomCompensation: bool
+  }
+  class ChallengeCard {
+    +LinkedQuestionCode: string
+    +TimeLimitSeconds: int
+    +RewardLp: int
+  }
+
+  class CardInstance {
+    +InstanceId: Guid
+    +Zone: CardZone
+    +Position: BattlePosition
+    +GetEffectiveAtk(): int
+    +GetEffectiveDef(): int
+    +AddModifier(StatModifier): bool
+  }
+
+  class LifePointManager {
+    +CurrentLp: int
+    +MaxLp: int
+    +ApplyDamage(int): int
+    +Heal(int): int
+    +IsDepleted: bool
+  }
+
+  class FieldSlot {
+    +SlotIndex: int
+    +Occupant: CardInstance
+    +IsOccupied: bool
+  }
+
+  class DuelBoard {
+    +MaxMonsterSlots: int
+    +MaxSpellTrapSlots: int
+    +PlaceMonster(CardInstance, BattlePosition): int
+    +PlaceSpellTrap(CardInstance, bool): void
+  }
+
+  class PlayerMatchState {
+    +PlayerId: Guid
+    +Hand: List<CardInstance>
+    +MainDeck: List<CardInstance>
+    +ExtraDeck: List<CardInstance>
+    +Graveyard: List<CardInstance>
+    +DrawTopCard(): CardInstance
+  }
+
+  interface ITurnPhaseState {
+    +Phase: TurnPhase
+    +Allows(GameCommandType): bool
+    +EnsureAllowed(GameCommandType): void
+  }
+  class ActionPhaseState
+  class ChallengePendingState
+  class BattlePhaseState
+
+  class TurnManager {
+    +TurnNumber: int
+    +ActivePlayerId: Guid
+    +TransitionTo(TurnPhase): void
+    +AdvanceTurn(Guid, DateTime): void
+    +GetTurnRemainingSeconds(): int
+  }
+
+  class MatchSession {
+    +MatchId: Guid
+    +Version: long
+    +Status: MatchStatus
+    +ToSnapshotFor(Guid): MatchSnapshotDto
+    +ExportSaveState(): MatchSaveStateDto
+    +{static} RestoreFromSaveState(): MatchSession
+  }
+
+  interface IGameCommand {
+    +ActionId: Guid
+    +ActorPlayerId: Guid
+    +Execute(MatchSession, RuleEngine, DateTime): void
+  }
+  class SynthesizeCompoundCommand
+  class AttackCommand
+
+  interface ICardEffectHandler {
+    +CardCode: string
+    +Execute(EffectExecutionContext): EffectExecutionResult
+  }
+  class DiluteAcidSpellEffectHandler
+
+  class SynthesisResolver {
+    +{static} ParseChemicalFormula(string): Dictionary
+    +ValidateAndPlan(): SynthesisPlan
+    +ExecuteAtomic(): CardInstance
+  }
+  class CombatResolver {
+    +ResolveAttack(): CombatOutcome
+  }
+  class EffectResolver {
+    +Register(ICardEffectHandler): void
+    +ExecuteActiveEffect(): EffectExecutionResult
+  }
+  class QuestionResolver {
+    +OpenChallenge(): ActiveChallengeState
+    +ResolveAnswer(): ChallengeOutcomeDto
+  }
+
+  class RuleEngine {
+    +StartStandardMatch(): MatchSession
+    +ExecuteCommand(MatchSession, IGameCommand, DateTime): bool
+    +ProcessTimeouts(MatchSession, DateTime): bool
+  }
+}
+
+package "TV2 — Players, Decks, Rooms, AI & Bridge (Core & Contracts)" #F4F0FF {
+  interface ICardFactory {
+    +Create(RawCardRecord): CardDefinition
+  }
+  class CardFactory
+
+  interface IDeckProvider {
+    +GetStandardDeckV22(): DeckDefinition
+    +GetCardByCode(string): CardDefinition
+  }
+  class DeckDefinition {
+    +DeckId: string
+    +TotalMainCards: int
+    +TotalExtraCards: int
+  }
+  class DeckValidator {
+    +ValidateStandardDeck(DeckDefinition): void
+  }
+  class DeckShuffler {
+    +Shuffle(List<CardInstance>, IRandomProvider): List<CardInstance>
+  }
+
+  class PlayerAccount {
+    +PlayerId: Guid
+    +Username: string
+  }
+  class PlayerProfile {
+    +DisplayName: string
+    +AudioSettings: AudioSettingsDto
+  }
+  class PlayerRank {
+    +Rating: int
+    +RankTier: string
+    +ApplyEloMatchResult(): int
+  }
+  class PlayerStats {
+    +MatchesPlayed: int
+    +Wins: int
+  }
+
+  class RoomCode {
+    +Value: string
+    +{static} Generate(IRandomProvider, BalanceConfig): RoomCode
+  }
+  class MatchRoom {
+    +RoomId: Guid
+    +Status: RoomStatus
+    +Join(RoomParticipant, DateTime): void
+    +SetReady(Guid, bool, DateTime): void
+    +MarkPlaying(Guid, DateTime): void
+  }
+  class MatchmakingEngine {
+    +Enqueue(): MatchmakingTicket
+    +TryMatchPairs(DateTime): IReadOnlyList<MatchedPair>
+  }
+
+  interface IAiStrategy {
+    +StrategyKey: string
+    +DecideNextAction(MatchSnapshotDto, IRandomProvider): CommandRequestDto
+  }
+  class EasyAiStrategy
+  class HardAiStrategy
+
+  interface IGameEventPublisher {
+    +Subscribe(IMatchObserver): void
+    +Unsubscribe(IMatchObserver): void
+    +Publish(IGameEvent): void
+  }
+  interface IMatchObserver {
+    +OnGameEvent(IGameEvent): void
+  }
+  class MatchEventPublisher
+  interface IRandomProvider
+}
+
+' 1. Inheritance (<|--)
+CardDefinition <|-- ElementCard
+CardDefinition <|-- CompoundCard
+CardDefinition <|-- SpellCard
+CardDefinition <|-- TrapCard
+CardDefinition <|-- BalanceCard
+CardDefinition <|-- ChallengeCard
+
+' 2. Realization (<|..)
+ITurnPhaseState <|.. ActionPhaseState
+ITurnPhaseState <|.. ChallengePendingState
+ITurnPhaseState <|.. BattlePhaseState
+IGameCommand <|.. SynthesizeCompoundCommand
+IGameCommand <|.. AttackCommand
+ICardEffectHandler <|.. DiluteAcidSpellEffectHandler
+ICardFactory <|.. CardFactory
+IAiStrategy <|.. EasyAiStrategy
+IAiStrategy <|.. HardAiStrategy
+IGameEventPublisher <|.. MatchEventPublisher
+
+' 3. Composition (*--)
+CompoundCard *-- "1" SynthesisRecipe
+DuelBoard *-- "3" FieldSlot
+PlayerMatchState *-- "1" LifePointManager
+PlayerMatchState *-- "1" DuelBoard
+MatchSession *-- "2" PlayerMatchState
+MatchSession *-- "1" TurnManager
+PlayerAccount *-- "1" PlayerProfile
+PlayerAccount *-- "1" PlayerRank
+PlayerAccount *-- "1" PlayerStats
+MatchRoom *-- "1" RoomCode
+
+' 4. Aggregation (o--)
+DeckDefinition o-- "1..*" CardDefinition
+MatchEventPublisher o-- "0..*" IMatchObserver
+EffectResolver o-- "1..*" ICardEffectHandler
+
+' 5. Association (-->)
+CardInstance --> "1" CardDefinition
+TurnManager --> "1" ITurnPhaseState
+RuleEngine --> "1" IDeckProvider
+RuleEngine --> "1" SynthesisResolver
+RuleEngine --> "1" CombatResolver
+RuleEngine --> "1" EffectResolver
+RuleEngine --> "1" QuestionResolver
+RuleEngine --> "1" IGameEventPublisher
+
+' 6. Dependency (..>)
+RuleEngine ..> IGameCommand : executes
+DeckShuffler ..> IRandomProvider : uses
+CardFactory ..> CardDefinition : creates
+DeckValidator ..> DeckDefinition : validates
+@enduml

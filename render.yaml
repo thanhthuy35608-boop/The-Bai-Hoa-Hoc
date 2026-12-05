@@ -1,0 +1,27 @@
+# Render.com Blueprint — Deploy 1-click Đấu Trí Thẻ Bài Hóa Học (không cần ngrok)
+services:
+  - type: web
+    name: dau-tri-the-bai-hoa-hoc
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Jwt__Secret
+        generateValue: true
+      - key: GameData__DataDirectory
+        value: /app/data
+      - key: GameData__SavesDirectory
+        value: /app/storage/saves
+      - key: ConnectionStrings__DefaultConnection
+        value: Data Source=/app/storage/chemistry_nhom2.db
+    # Nếu nâng cấp lên gói Starter (trả phí) và muốn giữ dữ liệu tài khoản/lịch sử đấu vĩnh viễn qua mỗi lần restart,
+    # bỏ dấu # 4 dòng dưới để gắn Persistent Disk vào /app/storage:
+    # disk:
+    #   name: chemistry-storage
+    #   mountPath: /app/storage
+    #   sizeGB: 1

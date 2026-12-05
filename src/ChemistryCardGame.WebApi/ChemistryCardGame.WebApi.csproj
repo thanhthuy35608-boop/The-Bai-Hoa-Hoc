@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\ChemistryCardGame.Contracts\ChemistryCardGame.Contracts.csproj" />
+    <ProjectReference Include="..\ChemistryCardGame.Core\ChemistryCardGame.Core.csproj" />
+    <ProjectReference Include="..\ChemistryCardGame.Application\ChemistryCardGame.Application.csproj" />
+    <ProjectReference Include="..\ChemistryCardGame.Infrastructure\ChemistryCardGame.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

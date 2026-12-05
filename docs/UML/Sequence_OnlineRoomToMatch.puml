@@ -1,0 +1,49 @@
+@startuml Sequence_OnlineRoomToMatch
+title Sơ đồ Tuần tự Xuyên Phân Hệ (TV2 ↔ TV1): Tạo Phòng → Ready → Xáo Bài → Đấu Lượt → Observer Broadcast
+skinparam shadowing false
+
+actor "Player A" as A
+actor "Player B" as B
+participant "RoomsController /\nGameHub (TV2)" as Hub
+participant "RoomAndMatchmakingService\n(TV2)" as RS
+participant "MatchRoom\n(TV2 State)" as Room
+participant "MatchOrchestratorService\n(Bridge)" as Orch
+participant "DeckValidator &\nDeckShuffler (TV2)" as Deck
+participant "RuleEngine &\nMatchSession (TV1)" as Engine
+participant "SignalRMatchNotifier\n(Observer TV2)" as Obs
+
+A -> Hub : POST /api/rooms
+Hub -> RS : CreatePrivateRoomAsync(A)
+RS -> Room : new MatchRoom(RoomCode 6 ký tự)
+RS -->> A : RoomSnapshotDto (Status=Waiting)
+
+B -> Hub : POST /api/rooms/{code}/join
+Hub -> RS : JoinPrivateRoomAsync(B, code)
+RS -> Room : Join(B) [Guard: TTL, Full, Self]
+Room -->> RS : Status = Ready
+RS -> Obs : NotifyRoomUpdatedAsync(room)
+Obs -->> A : SignalR RoomUpdated
+Obs -->> B : SignalR RoomUpdated
+
+A -> Hub : POST /api/rooms/{code}/ready (true)
+B -> Hub : POST /api/rooms/{code}/ready (true)
+RS -> Room : CanStartMatch() == true
+RS -> Orch : StartOnlineMatchFromRoomAsync(room)
+Orch -> Room : MarkPlaying(matchId)
+Orch -> Engine : StartStandardMatch(p1, p2, rules)
+Engine -> Deck : ValidateStandardDeck(40 Main + 20 Extra)
+Engine -> Deck : Shuffle(P1Main, SecureRandom)
+Engine -> Deck : Shuffle(P2Main, SecureRandom)
+Engine -> Obs : Publish(MatchStartedEvent)
+Orch -> Obs : NotifyMatchUpdatedAsync(maskedSnapA, maskedSnapB)
+Obs -->> A : SignalR MatchSnapshot (Hand A hiển thị, Hand B = HIDDEN)
+Obs -->> B : SignalR MatchSnapshot (Hand B hiển thị, Hand A = HIDDEN)
+
+A -> Hub : POST /api/matches/{id}/commands (PlayElement + ActionId)
+Hub -> Orch : SubmitCommandAsync(matchId, A, cmd)
+Orch -> Engine : ExecuteCommand(session, cmd)
+Engine -> Obs : Publish(CardPlayedEvent)
+Orch -> Obs : NotifyMatchUpdatedAsync(snapA_v2, snapB_v2)
+Obs -->> A : SignalR MatchSnapshot (v2)
+Obs -->> B : SignalR MatchSnapshot (v2)
+@enduml

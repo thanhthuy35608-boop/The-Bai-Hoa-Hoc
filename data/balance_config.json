@@ -1,0 +1,160 @@
+{
+  "schemaVersion": "2.2.0",
+  "defaultRating": 1000,
+  "eloKFactor": 32,
+  "matchmakingBaseRange": 120,
+  "matchmakingExpandStep": 60,
+  "matchmakingExpandIntervalSeconds": 10,
+  "matchmakingMaxRange": 800,
+  "roomCodeLength": 6,
+  "roomCodeAlphabet": "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",
+  "roomExpireMinutes": 15,
+  "reconnectGraceSeconds": 120,
+  "aiMaxThinkMs": 50,
+  "rankTiers": [
+    {
+      "name": "Đồng III",
+      "group": "Đồng",
+      "minRating": 0,
+      "minMatches": 0,
+      "minWinRate": 0,
+      "colorHex": "#cd7f32",
+      "icon": "🥉"
+    },
+    {
+      "name": "Đồng II",
+      "group": "Đồng",
+      "minRating": 950,
+      "minMatches": 0,
+      "minWinRate": 0,
+      "colorHex": "#d98c4a",
+      "icon": "🥉"
+    },
+    {
+      "name": "Đồng I",
+      "group": "Đồng",
+      "minRating": 1050,
+      "minMatches": 1,
+      "minWinRate": 0,
+      "colorHex": "#e5a05e",
+      "icon": "🥉"
+    },
+    {
+      "name": "Bạc III",
+      "group": "Bạc",
+      "minRating": 1150,
+      "minMatches": 3,
+      "minWinRate": 35,
+      "colorHex": "#b0c4de",
+      "icon": "🥈"
+    },
+    {
+      "name": "Bạc II",
+      "group": "Bạc",
+      "minRating": 1230,
+      "minMatches": 5,
+      "minWinRate": 40,
+      "colorHex": "#c5d7ec",
+      "icon": "🥈"
+    },
+    {
+      "name": "Bạc I",
+      "group": "Bạc",
+      "minRating": 1310,
+      "minMatches": 6,
+      "minWinRate": 42,
+      "colorHex": "#dce8f7",
+      "icon": "🥈"
+    },
+    {
+      "name": "Vàng III",
+      "group": "Vàng",
+      "minRating": 1400,
+      "minMatches": 8,
+      "minWinRate": 45,
+      "colorHex": "#f5c542",
+      "icon": "🥇"
+    },
+    {
+      "name": "Vàng II",
+      "group": "Vàng",
+      "minRating": 1500,
+      "minMatches": 10,
+      "minWinRate": 48,
+      "colorHex": "#ffd557",
+      "icon": "🥇"
+    },
+    {
+      "name": "Vàng I",
+      "group": "Vàng",
+      "minRating": 1600,
+      "minMatches": 12,
+      "minWinRate": 50,
+      "colorHex": "#ffe47a",
+      "icon": "🥇"
+    },
+    {
+      "name": "Bạch Kim III",
+      "group": "Bạch Kim",
+      "minRating": 1700,
+      "minMatches": 15,
+      "minWinRate": 52,
+      "colorHex": "#4de1d6",
+      "icon": "💠"
+    },
+    {
+      "name": "Bạch Kim II",
+      "group": "Bạch Kim",
+      "minRating": 1800,
+      "minMatches": 18,
+      "minWinRate": 54,
+      "colorHex": "#6cf0e6",
+      "icon": "💠"
+    },
+    {
+      "name": "Bạch Kim I",
+      "group": "Bạch Kim",
+      "minRating": 1900,
+      "minMatches": 20,
+      "minWinRate": 55,
+      "colorHex": "#8ffaf2",
+      "icon": "💠"
+    },
+    {
+      "name": "Kim Cương III",
+      "group": "Kim Cương",
+      "minRating": 2020,
+      "minMatches": 25,
+      "minWinRate": 58,
+      "colorHex": "#70a8ff",
+      "icon": "💎"
+    },
+    {
+      "name": "Kim Cương II",
+      "group": "Kim Cương",
+      "minRating": 2140,
+      "minMatches": 30,
+      "minWinRate": 60,
+      "colorHex": "#8ec0ff",
+      "icon": "💎"
+    },
+    {
+      "name": "Kim Cương I",
+      "group": "Kim Cương",
+      "minRating": 2260,
+      "minMatches": 35,
+      "minWinRate": 62,
+      "colorHex": "#b3d6ff",
+      "icon": "💎"
+    },
+    {
+      "name": "Giáo Sư",
+      "group": "Giáo Sư",
+      "minRating": 2400,
+      "minMatches": 40,
+      "minWinRate": 65,
+      "colorHex": "#d39bff",
+      "icon": "👑"
+    }
+  ]
+}

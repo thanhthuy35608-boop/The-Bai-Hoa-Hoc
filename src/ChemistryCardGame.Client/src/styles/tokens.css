@@ -1,0 +1,82 @@
+/* ============================================================================
+ * DESIGN SYSTEM TOKENS — MIND DUEL V3 (BRIGHTER SCI-FI LAB + HIGH CONTRAST)
+ * ============================================================================ */
+
+:root {
+  /* Bề mặt phòng thí nghiệm Sci-Fi sáng rõ, tương phản cao */
+  --bg-arena-canvas: #0b2042;
+  --bg-card-shell: #13284a;
+  --bg-card-badge: #1a3760;
+  --bg-card-formula: #0c1f3f;
+  --bg-card-statbar: #0c2142;
+  --bg-panel-glass: rgba(14, 38, 74, 0.88);
+  --bg-panel-soft: rgba(17, 41, 78, 0.9);
+  --bg-panel-elevated: rgba(23, 52, 96, 0.94);
+
+  /* Khung kem Hiệu ứng (Figma 14:48 — độ tương phản cao, dễ đọc) */
+  --card-ivory-bg: #f5f4ea;
+  --card-ivory-heading: #2c4c6b;
+  --card-ivory-body: #102438;
+  --card-ivory-subhead: #4d6780;
+  --card-ivory-note: #385168;
+  --card-title-light: #f6faff;
+  --card-meta-muted: #b6d0ea;
+
+  /* 6 Màu loại thẻ chuẩn */
+  --cat-element: #52d1ff;
+  --cat-compound: #c49aff;
+  --cat-spell: #68f5ab;
+  --cat-trap: #f792e0;
+  --cat-balance: #54f7da;
+  --cat-challenge: #ffe070;
+
+  /* Màu phân loại chất hóa học chi tiết (V3 Identity System) */
+  --chem-oxide-acid: #fb923c;
+  --chem-oxide-base: #38bdf8;
+  --chem-oxide-amphoteric: #a78bfa;
+  --chem-oxide-neutral: #94a3b8;
+  --chem-acid: #f43f5e;
+  --chem-base: #3b82f6;
+  --chem-salt: #2dd4bf;
+  --chem-organic: #4ade80;
+  --chem-inorganic: #e879f9;
+
+  /* 3 Cấp viền đồ họa chuẩn (chỉ phân biệt hình thức, KHÔNG cộng chỉ số) */
+  --tier-bronze: #e2a472;
+  --tier-silver: #d6ecff;
+  --tier-gold: #ffe591;
+
+  /* HUD, LP & Sân đấu */
+  --lp-opp-track: #101b3d;
+  --lp-opp-border: #5a8bc0;
+  --lp-opp-fill: #ff5852;
+  --lp-self-track: #0b2842;
+  --lp-self-border: #3888ab;
+  --lp-self-fill: #3cf596;
+
+  --hud-rank-gold: #ffd966;
+  --hud-mode-cream: #fff4be;
+  --hud-clock-gold: #fff0a8;
+  --hud-turn-gold: #ffe680;
+  --hud-turn-sec: #ffe87d;
+  --hud-label-ice: #d6f0ff;
+  --hud-safety-ice: #d0e7fb;
+
+  --slot-monster-bg: rgba(14, 70, 122, 0.72);
+  --slot-monster-border: #8de2ff;
+  --slot-deck-bg: #0f4c82;
+  --slot-deck-inner: #0b3c68;
+  --slot-deck-border: #6be4ff;
+  --slot-grave-bg: #1c3158;
+  --slot-grave-border: #adc3eb;
+  --slot-spell-bg: #271f66;
+  --slot-spell-inner: #31267a;
+  --slot-spell-border: #d09eff;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 15px;
+}

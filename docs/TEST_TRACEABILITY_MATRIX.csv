@@ -1,0 +1,41 @@
+TestID,Suite,Owner,ChecklistRef,TargetClassOrEndpoint,Technique,ExpectedOutcome
+UT_TV1_01,Core.Tests,TV1,3.3;5.1,SynthesisResolver.ParseChemicalFormula,EP;BVA,Parse Unicode subscripts & parentheses (Ca(OH)2; Al2(SO4)3) and classify Simple/Complex
+UT_TV1_02,Core.Tests,TV1,3.1;3.3;5.1,SynthesisResolver,BVA;Atomic,H2O succeeds without CB-∞; rejects CB-∞ with 0 cards lost on rollback
+UT_TV1_03,Core.Tests,TV1,3.1;3.3;5.1,SynthesisResolver,EP;BVA,Fe2O3 requires CB-∞; missing element fails even when holding CB-∞
+UT_TV1_04,Core.Tests,TV1,1.3;3.1;5.1,SynthesisResolver;HeatingSpellEffectHandler,State,MgO blocked without Heating; succeeds after Heating and consumes flag
+UT_TV1_05,Core.Tests,TV1,3.3;5.1,CombatResolver.ResolveAttack,EP;BVA,ATK vs ATK higher wins + diff LP; equal destroys both with 0 LP
+UT_TV1_06,Core.Tests,TV1,3.3;5.1,CombatResolver.ResolveAttack,EP;BVA,ATK vs DEF pierces when ATK>DEF and reflects diff LP when ATK<DEF
+UT_TV1_07,Core.Tests,TV1,3.1;5.1,CombatResolver.ResolveAttack,EP,Sodium cannot target H2O and gains +300 LP bonus on direct attack
+UT_TV1_08,Core.Tests,TV1,1.3;5.1,DiluteAcidSpellEffectHandler,EP,Dilute acid damages pre-H metals; Al -200; Zn reflects 200; Cu rejected; Neutralize trap blocks
+UT_TV1_09,Core.Tests,TV1,1.3;5.1,ElectrolysisSpellEffectHandler,State,Electrolysis returns compound to Extra Deck and exact materials to hand
+UT_TV1_10,Core.Tests,TV1,3.1;5.1,QuestionResolver,BVA;State,Shuffles A/B/C/D; caps LP at 5000; blocks action in ChallengePending; 20s timeout gives 0 LP
+UT_TV1_11,Core.Tests,TV1,4.2;5.1,TurnPhaseState;CombatResolver,State,Blocks Turn 1 attack and post-attack position change
+UT_TV1_12,Core.Tests,TV1,3.1;5.1,RuleEngine;LifePointManager,BVA,30-min tiebreak (LP -> Total ATK -> Draw) and Deck-out winner by LP
+UT_TV1_13,Core.Tests,TV1,4.4;4.6;5.1,EffectResolver;ICardEffectHandler,OCP;LSP,Registering new ICardEffectHandler works with 0 edits to RuleEngine
+UT_TV1_14,Core.Tests,TV1,4.6;5.1,RuleEngine;MatchEventPublisher,Idempotency;Observer,Duplicate ActionId ignored; Observer receives MatchStarted & CardPlayed
+UT_TV2_01,Core.Tests,TV2,4.4;4.6;5.1,CardFactory,EP;Factory,Creates all 6 polymorphic CardDefinition subclasses and rejects unknown category
+UT_TV2_02,Core.Tests,TV2,3.2;5.1,DeckValidator,BVA,Validates exact 40 Main + 20 Extra V2.2 and throws InvalidDeckException on 39 Main
+UT_TV2_03,Core.Tests,TV2,3.3;5.1,DeckShuffler,BVA,Fisher-Yates preserves all 40 copies and produces independent shuffles per player
+UT_TV2_04,Core.Tests,TV2,3.2;5.1,RoomCode.Generate,EP,Generates 6-char room codes strictly excluding O/0/I/1
+UT_TV2_05,Core.Tests,TV2,4.2;5.1,MatchRoom,State;BVA,Blocks self-join; 3rd player; expired room; premature start before both Ready
+UT_TV2_06,Core.Tests,TV2,4.2;5.1,MatchRoom.Leave,State,Host transfer on leave; resets Ready; expires when empty
+UT_TV2_07,Core.Tests,TV2,3.3;5.1,MatchmakingEngine,BVA,Blocks duplicate enqueue; expands MMR range over wait time to match pair
+UT_TV2_08,Core.Tests,TV2,3.3;5.1,MatchmakingEngine.Cancel,State,Cancelled ticket is never matched
+UT_TV2_09,Core.Tests,TV2,3.2;5.1,PlayerRank,EP,ELO rating updates rank tier cleanly without affecting card stats
+UT_TV2_10,Core.Tests,TV2,2.1;5.1,PlayerProfile,BVA,Clamps audio volume [0..1] and rejects invalid display names
+UT_TV2_11,Core.Tests,TV2,2.3;4.6;5.1,EasyAiStrategy;HardAiStrategy,Performance;Security,Decides legal moves from masked snapshot in <50ms without cheating
+UT_TV2_12,Core.Tests,TV2,2.3;4.6;5.1,MatchEventPublisher,Observer,Unsubscribe and ClearSubscribers prevent listener leaks
+AT_TV2_01,Application.Tests,TV2,4.5;5.1,AuthAndProfileService,Mock,Duplicate registration guard and audio persistence using mocked repos
+AT_TV2_02,Application.Tests,TV2,4.5;5.2,RoomAndMatchmakingService,Mock;CrossModule,Private room Ready -> TV1 MatchStart + broadcast via SpyNotifier
+AT_TV1_01,Application.Tests,TV1,2.1;4.5;5.1,MatchOrchestratorService,Mock;CrossModule,AI Hard turn execution and AI-only clock Pause/Resume
+AT_TV1_02,Application.Tests,TV1,2.1;5.2,MatchOrchestratorService.RematchAsync,Regression,Rematch creates fresh MatchId & clean state with 0 leaked state
+IT_01,IntegrationTests,TV2,1.2;3.2;5.2,/api/health;/api/catalog/*,Integration,Loads 104 cards; 40+20 standard deck; 11 THCS knowledge topics
+IT_02,IntegrationTests,TV2,2.1;2.2;5.2,/api/auth/*;/api/profile/*,Integration;Security,401 unauthorized; 409 duplicate; persistent SQLite audio settings
+IT_03,IntegrationTests,TV1;TV2,1.1;5.2,/api/rooms/*;/api/matches/*,Integration;CrossModule,2-player Private Room -> Ready -> Online 1v1 turn flow
+IT_04,IntegrationTests,TV1;TV2,1.1;5.2,/api/matchmaking/join,Integration;Security,Quick Match pairs 2 players and masks opponent hand as HIDDEN
+IT_05,IntegrationTests,TV1;TV2,1.1;2.3;5.2,/api/matches/practice,Integration,Practice AI Easy & Hard complete full turns cleanly
+IT_06,IntegrationTests,TV1;TV2,1.2;5.2,/api/matches/{id}/save;/api/saves/{id}/load,Integration;RoundTrip,Save/Load JSON restores 100% LP; Turn; Hand; Board; Graveyard
+IT_07,IntegrationTests,TV2,1.2;2.2;5.2,JsonMatchSaveStorage;/api/saves/{id}/load,Regression;Corrupt,Corrupt JSON & wrong schema throw SaveCorruptedException / HTTP 422
+IT_08,IntegrationTests,TV1;TV2,2.1;5.2,/api/matches/{id}/rematch;/api/history,Regression,Surrender persists history & Rematch resets all state cleanly
+IT_09,IntegrationTests,TV1;TV2,2.2;5.2,/api/matches/{id}/commands,Security;Regression,Rejects outsider (403) and out-of-turn action (403)
+IT_10,IntegrationTests,TV1;TV2,2.2;5.2,/api/matches/{id}/commands,Security;Regression,Duplicate ActionId idempotent & raw JSON hides correctOption

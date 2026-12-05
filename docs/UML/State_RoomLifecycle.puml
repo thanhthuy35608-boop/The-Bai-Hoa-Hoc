@@ -1,0 +1,43 @@
+@startuml State_RoomLifecycle
+title Sơ đồ Trạng thái Vòng đời Phòng Đấu (TV2 — MatchRoom State Machine)
+skinparam shadowing false
+
+[*] --> Waiting : CreatePrivateRoom()\n[Sinh RoomCode 6 ký tự bỏ O/0/I/1, TTL = 15p]
+
+state Waiting {
+  Waiting : 1 người chơi (Host)
+  Waiting : Guard: chặn tự Join, chặn Start
+}
+
+state Ready {
+  Ready : Đủ 2 người chơi
+  Ready : Guard: chặn người thứ 3 (RoomFull)
+  Ready : Chờ cả 2 bật IsReady == true
+}
+
+state Playing {
+  Playing : Đã cấp MatchId & khởi tạo MatchSession
+  Playing : Guard: chặn Join / SetReady / Leave
+}
+
+state Completed {
+  Completed : Trận đấu kết thúc sạch
+}
+
+state Expired {
+  Expired : Hết hạn TTL 15p hoặc phòng trống
+  Expired : Guard: chặn mọi thao tác Join/Ready
+}
+
+Waiting --> Ready : Join(PlayerB)\n[notExpired && notSelf && count < 2]
+Waiting --> Expired : Quá 15p (TTL) hoặc Host rời phòng
+
+Ready --> Waiting : Leave(Player)\n[chuyển Host nếu cần, reset IsReady]
+Ready --> Expired : Quá 15p (TTL)
+Ready --> Playing : SetReady(true)\n[cả 2 người đều Ready → StartMatch]
+
+Playing --> Completed : MatchEndedEvent (TV1 → TV2)
+
+Completed --> [*]
+Expired --> [*]
+@enduml

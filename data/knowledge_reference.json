@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "2.2.0",
+  "safetyDisclaimer": "Các phản ứng nguy hiểm (Na + H₂O, Cl₂, axit đặc, đốt cháy kim loại...) chỉ học qua mô phỏng thẻ bài — tuyệt đối không tự thực hiện thí nghiệm ngoài lớp.",
+  "topics": [
+    {
+      "id": "KNOW-01",
+      "topic": "Dãy hoạt động hóa học",
+      "coreKnowledgeVi": "K, Na, Ca, Mg, Al, Zn, Fe, Pb, (H), Cu, Ag, Au. Kim loại đứng trước H có thể đẩy H khỏi một số axit loãng; kim loại đứng sau H thì không.",
+      "gameApplicationVi": "Lá Axit loãng chỉ tác dụng theo luật với Mg, Al, Zn, Fe; không áp dụng cho Cu, Ag, Au."
+    },
+    {
+      "id": "KNOW-02",
+      "topic": "Kim loại và phi kim",
+      "coreKnowledgeVi": "Kim loại thường có ánh kim, dẫn điện, dẫn nhiệt, có tính dẻo; đa số ở thể rắn (trừ Hg). Phi kim thường không có các tính chất trên, nhưng có ngoại lệ.",
+      "gameApplicationVi": "Phân biệt nhóm lá Nguyên tố; không biến tính chất vật lí thành phản ứng hóa học."
+    },
+    {
+      "id": "KNOW-03",
+      "topic": "Độ cứng kim loại",
+      "coreKnowledgeVi": "Crom là kim loại rất cứng; vonfram cũng có độ cứng và nhiệt độ nóng chảy cao. Khái niệm 'cứng nhất' phụ thuộc cách đo và vật liệu so sánh.",
+      "gameApplicationVi": "Lá Crom có DEF cao; chú thích 'rất cứng' thay vì khẳng định tuyệt đối là cứng nhất."
+    },
+    {
+      "id": "KNOW-04",
+      "topic": "Dẫn điện",
+      "coreKnowledgeVi": "Bạc có độ dẫn điện cao nhất trong các kim loại tinh khiết; đồng cũng dẫn điện rất tốt và được dùng phổ biến do giá thành thấp hơn.",
+      "gameApplicationVi": "Bạc/Đồng có thể có DEF hoặc thông tin kiến thức, không cần hiệu ứng phức tạp."
+    },
+    {
+      "id": "KNOW-05",
+      "topic": "Ăn mòn sắt",
+      "coreKnowledgeVi": "Sắt gỉ khi có cả oxi và nước; muối có thể làm quá trình gỉ nhanh hơn.",
+      "gameApplicationVi": "Lá Ngăn gỉ hoặc Sơn bảo vệ ngăn hiệu ứng gỉ trong thời gian giới hạn."
+    },
+    {
+      "id": "KNOW-06",
+      "topic": "Oxi và sự cháy",
+      "coreKnowledgeVi": "Oxi duy trì sự cháy; bản thân oxi không phải nhiên liệu.",
+      "gameApplicationVi": "Lá Oxi hỗ trợ tăng ATK cho một lượt; CO₂ có thể dập tắt nhiều đám cháy thông thường."
+    },
+    {
+      "id": "KNOW-07",
+      "topic": "Axit – kim loại",
+      "coreKnowledgeVi": "Một số kim loại đứng trước H phản ứng với axit loãng tạo muối và khí hiđro; tốc độ phản ứng khác nhau.",
+      "gameApplicationVi": "Axit loãng là lá phép có mục tiêu giới hạn theo dãy hoạt động."
+    },
+    {
+      "id": "KNOW-08",
+      "topic": "Axit – bazơ",
+      "coreKnowledgeVi": "Axit tác dụng với bazơ tạo muối và nước (trung hòa).",
+      "gameApplicationVi": "HCl + NaOH → NaCl + H₂O; dùng lá Trung hòa."
+    },
+    {
+      "id": "KNOW-09",
+      "topic": "Phản ứng thế",
+      "coreKnowledgeVi": "Kim loại hoạt động mạnh hơn có thể đẩy kim loại yếu hơn ra khỏi dung dịch muối của nó.",
+      "gameApplicationVi": "Fe + CuSO₄ → FeSO₄ + Cu; lá Fe tương tác với CuSO₄."
+    },
+    {
+      "id": "KNOW-10",
+      "topic": "Oxit",
+      "coreKnowledgeVi": "Oxit là hợp chất của hai nguyên tố, trong đó có một nguyên tố là oxi.",
+      "gameApplicationVi": "MgO, CO₂, Fe₂O₃ là các lá hợp chất; phân loại oxit kim loại/phi kim."
+    },
+    {
+      "id": "KNOW-11",
+      "topic": "Muối và đá vôi",
+      "coreKnowledgeVi": "NaCl là muối ăn; CaCO₃ có trong đá vôi, đá phấn, đá cẩm thạch.",
+      "gameApplicationVi": "Dùng lá NaCl và CaCO₃ để nhận biết tên gọi – công thức – ứng dụng."
+    }
+  ]
+}
