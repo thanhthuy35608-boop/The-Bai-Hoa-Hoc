@@ -378,9 +378,13 @@ public sealed class HardAiStrategy : IAiStrategy
                         : 0;
                     var myAtk = atk.EffectiveAtk + bonus;
                     var tStat = target.IsFaceDown ? 500 : (target.Position == BattlePosition.Attack ? target.EffectiveAtk : target.EffectiveDef);
-                    if (myAtk > tStat)
+                    var isSecondHitDefense = !target.IsFaceDown && target.Position == BattlePosition.Defense && target.DefenseHitsTaken >= 1;
+                    // Luật mới: thẻ tấn công KHÔNG bị hủy sau giao chiến; ATK >= tStat sẽ xóa mục tiêu, lá thủ chịu 1 đòn sẽ biến mất ở đòn thứ 2
+                    if (myAtk >= tStat)
                     {
-                        var score = (myAtk - tStat) * 2 + (target.IsFaceDown ? 350 : target.BaseAtk);
+                        var score = (myAtk - tStat) * 2
+                            + (target.IsFaceDown ? 350 : Math.Max(target.BaseAtk, target.BaseDef))
+                            + (isSecondHitDefense ? 260 : 0);
                         if (score > bestScore)
                         {
                             bestScore = score;

@@ -204,7 +204,7 @@ public sealed class MatchSession
             CanPauseClock,
             WinnerPlayerId,
             EndReason,
-            FormatEndReasonVi(EndReason, Rules),
+            FormatEndReasonVi(EndReason, Rules, viewerPlayerId, WinnerPlayerId),
             viewer.ToViewDto(isViewer: true, opponent, Rules),
             opponent.ToViewDto(isViewer: false, viewer, Rules),
             activeChallengeDto,
@@ -355,6 +355,7 @@ public sealed class MatchSession
         AcidProtectionTurns = c.AcidProtectionTurns,
         CorrosionProtectionTurns = c.CorrosionProtectionTurns,
         UsedOncePerTurnEffect = c.UsedOncePerTurnEffect,
+        DefenseHitsTaken = c.DefenseHitsTaken,
         SynthesizedFromInstanceIds = c.SynthesizedFromInstanceIds.ToList(),
         Modifiers = c.Modifiers.Select(m => new SavedModifierDto
         {
@@ -441,7 +442,8 @@ public sealed class MatchSession
             HeatProtectionTurns = dto.HeatProtectionTurns,
             AcidProtectionTurns = dto.AcidProtectionTurns,
             CorrosionProtectionTurns = dto.CorrosionProtectionTurns,
-            UsedOncePerTurnEffect = dto.UsedOncePerTurnEffect
+            UsedOncePerTurnEffect = dto.UsedOncePerTurnEffect,
+            DefenseHitsTaken = dto.DefenseHitsTaken
         };
         if (dto.SynthesizedFromInstanceIds.Count > 0)
             inst.RecordSynthesisMaterials(dto.SynthesizedFromInstanceIds);
@@ -450,13 +452,17 @@ public sealed class MatchSession
         return inst;
     }
 
-    private static string? FormatEndReasonVi(MatchEndReason reason, GameRulesConfig rules) => reason switch
+    private static string? FormatEndReasonVi(MatchEndReason reason, GameRulesConfig rules, Guid viewerPlayerId, Guid? winnerPlayerId) => reason switch
     {
         MatchEndReason.LifePointsZero => "Điểm sinh mệnh (LP) về 0",
         MatchEndReason.DeckOut => "Hết bài Main Deck (so LP)",
         MatchEndReason.MatchTimeLimit => $"Hết {Math.Max(1, rules.MaxMatchDurationSeconds / 60)} phút trận đấu (so LP → Tổng ATK sân → Hòa)",
-        MatchEndReason.Surrender => "Đối thủ đầu hàng",
-        MatchEndReason.DisconnectForfeit => "Đối thủ mất kết nối quá thời gian cho phép",
+        MatchEndReason.Surrender => winnerPlayerId == viewerPlayerId
+            ? "Đối thủ đã đầu hàng"
+            : "Bạn đã đầu hàng đối thủ",
+        MatchEndReason.DisconnectForfeit => winnerPlayerId == viewerPlayerId
+            ? "Đối thủ mất kết nối quá thời gian cho phép"
+            : "Bạn mất kết nối quá thời gian cho phép",
         _ => null
     };
 }

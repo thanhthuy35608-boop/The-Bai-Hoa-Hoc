@@ -49,6 +49,8 @@ public sealed class CardInstance
     public int AcidProtectionTurns { get; set; }
     public int CorrosionProtectionTurns { get; set; }
     public bool UsedOncePerTurnEffect { get; set; }
+    /// <summary>Số lần lá bài ở thế Thủ đã bị tấn công trên sân (chịu tối đa 1 lần nếu DEF > ATK, biến mất ở lần thứ 2).</summary>
+    public int DefenseHitsTaken { get; set; }
     /// <summary>Thứ tự thời điểm lá bài vào tay (dùng để đề xuất lá cũ nhất khi vượt quá 6 lá trên tay).</summary>
     public long AddedToHandOrder { get; set; }
 
@@ -119,6 +121,7 @@ public sealed class CardInstance
         AcidProtectionTurns = 0;
         CorrosionProtectionTurns = 0;
         UsedOncePerTurnEffect = false;
+        DefenseHitsTaken = 0;
         Position = BattlePosition.Attack;
         IsFaceDown = false;
     }
@@ -151,7 +154,8 @@ public sealed class CardInstance
                 ArtworkPath: "",
                 ActiveModifiers: Array.Empty<string>(),
                 ChemicalClass: "",
-                CategoryLabelVi: "");
+                CategoryLabelVi: "",
+                DefenseHitsTaken: 0);
         }
 
         var labels = _modifiers.Select(m => m.LabelVi).ToList();
@@ -163,6 +167,7 @@ public sealed class CardInstance
         if (AcidProtectionTurns > 0) labels.Add($"Chống Axit ({AcidProtectionTurns})");
         if (CorrosionProtectionTurns > 0) labels.Add($"Chống ăn mòn ({CorrosionProtectionTurns})");
         if (CannotAttackNextTurn) labels.Add("Khóa tấn công (Kết tủa)");
+        if (DefenseHitsTaken > 0) labels.Add($"Đã chịu {DefenseHitsTaken} đòn thủ (biến mất ở đòn sau)");
 
         return new CardInstanceViewDto(
             InstanceId,
@@ -187,6 +192,7 @@ public sealed class CardInstance
             Definition.ArtworkPath,
             labels,
             Definition.ChemicalClass,
-            Definition.CategoryLabelVi);
+            Definition.CategoryLabelVi,
+            DefenseHitsTaken);
     }
 }

@@ -13,7 +13,7 @@ import type {
   EffectVisualDto,
   MatchSnapshotDto,
 } from '../types/api';
-import { FieldMonsterCard, HandMiniCard } from '../components/ChemCard';
+import { CardArtBox, FieldMonsterCard, HandMiniCard } from '../components/ChemCard';
 import { SynthesisModal } from '../components/SynthesisModal';
 import { ChallengeQuestionModal } from '../components/ChallengeQuestionModal';
 import { CardDetailModal } from '../components/CardDetailModal';
@@ -24,9 +24,23 @@ import { InMatchGuideModal } from '../components/InMatchGuideModal';
 
 interface ArenaToast {
   id: number;
+  dedupeKey?: string;
   kind: 'info' | 'effect' | 'unlock' | 'error';
   text: string;
 }
+
+interface SynthesisBannerData {
+  id: string;
+  cardCode: string;
+  cardName: string;
+  formula: string;
+  artworkPath: string;
+  statText: string;
+  headlineVi: string;
+  summaryVi: string;
+}
+
+const NOTIF_DURATION_MS = 5000;
 
 function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
@@ -69,6 +83,25 @@ function formatPhaseVi(phase: string): string {
   }
 }
 
+function loadSeenNotificationKeys(matchId: string): Set<string> {
+  try {
+    const raw = sessionStorage.getItem(`hhct_seen_notifs_${matchId}`);
+    if (!raw) return new Set<string>();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set<string>(parsed.map(String)) : new Set<string>();
+  } catch {
+    return new Set<string>();
+  }
+}
+
+function persistSeenNotificationKeys(matchId: string, keys: Set<string>): void {
+  try {
+    sessionStorage.setItem(`hhct_seen_notifs_${matchId}`, JSON.stringify(Array.from(keys).slice(-300)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 export function MatchArenaPage() {
   const { matchId = '' } = useParams();
   const navigate = useNavigate();
@@ -88,15 +121,21 @@ export function MatchArenaPage() {
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [showLogDrawer, setShowLogDrawer] = useState(false);
-  const [confirmEndTurn, setConfirmEndTurn] = useState(false);
   const [graveModalOwner, setGraveModalOwner] = useState<'viewer' | 'opponent' | null>(null);
   const [inspectCard, setInspectCard] = useState<CardDefinitionDto | null>(null);
   const [dismissedOutcomeKey, setDismissedOutcomeKey] = useState<string | null>(null);
-  const [activeClash, setActiveClash] = useState<CombatClashDto | null>(null);
-  const [activeEffectFx, setActiveEffectFx] = useState<EffectVisualDto | null>(null);
 
+  // Thông báo tạm (tự ẩn sau 5s hoặc biến mất ngay khi người chơi thao tác)
+  const [activeClash, setActiveClash] = useState<CombatClashDto | null>(null);
+  const [synthesisBanner, setSynthesisBanner] = useState<SynthesisBannerData | null>(null);
+  const [activeEffectFx, setActiveEffectFx] = useState<EffectVisualDto | null>(null);
   const [toasts, setToasts] = useState<ArenaToast[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  // Thông báo cuối trận 5 giây (hiện điểm đối thủ & điểm của bạn) trước khi mở bảng kết thúc trận
+  const [finalCountdownSec, setFinalCountdownSec] = useState<number | null>(null);
+  const [showResultModal, setShowResultModal] = useState<boolean>(false);
+
   const [busy, setBusy] = useState(false);
   const [matchSec, setMatchSec] = useState(0);
   const [turnSec, setTurnSec] = useState(60);
@@ -112,14 +151,86 @@ export function MatchArenaPage() {
   const lastEffectEventIdRef = useRef<number>(0);
   const lastChallengeIdRef = useRef<string | null>(null);
   const toastCounterRef = useRef<number>(0);
+  const toastTimersRef = useRef<Map<number, number>>(new Map());
+  const synthTimerRef = useRef<number | null>(null);
+  const seenNotifKeysRef = useRef<Set<string>>(new Set());
 
-  const pushToast = useCallback((text: string, kind: ArenaToast['kind'] = 'info', durationMs = 2400) => {
+  const markNotifSeen = useCallback(
+    (key: string): boolean => {
+      if (seenNotifKeysRef.current.has(key)) return false;
+      seenNotifKeysRef.current.add(key);
+      if (matchId) persistSeenNotificationKeys(matchId, seenNotifKeysRef.current);
+      return true;
+    },
+    [matchId]
+  );
+
+  // Đóng toàn bộ thông báo tạm ngay lập tức khi người chơi thao tác
+  const dismissTransientNotifications = useCallback(() => {
+    for (const timer of toastTimersRef.current.values()) {
+      window.clearTimeout(timer);
+    }
+    toastTimersRef.current.clear();
+    if (synthTimerRef.current !== null) {
+      window.clearTimeout(synthTimerRef.current);
+      synthTimerRef.current = null;
+    }
+    setToasts([]);
+    setActiveClash(null);
+    setSynthesisBanner(null);
+    setError(null);
+  }, []);
+
+  const dismissSingleToast = useCallback((id: number) => {
+    const timer = toastTimersRef.current.get(id);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      toastTimersRef.current.delete(id);
+    }
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  // Thông báo tạm tức thời (cho lỗi thao tác / đổi cài đặt) — tự ẩn sau 5s hoặc khi thao tác tiếp
+  const pushTransientToast = useCallback((text: string, kind: ArenaToast['kind'] = 'info') => {
     const id = ++toastCounterRef.current;
     setToasts((prev) => [...prev.slice(-3), { id, kind, text }]);
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
+      toastTimersRef.current.delete(id);
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, durationMs);
+    }, NOTIF_DURATION_MS);
+    toastTimersRef.current.set(id, timer);
   }, []);
+
+  // Thông báo nhỏ bên phải màn hình CHỈ HIỂN THỊ ĐÚNG 1 LẦN theo dedupeKey (không bao giờ lặp lại sau khi đọc)
+  const pushToastOnce = useCallback(
+    (dedupeKey: string, text: string, kind: ArenaToast['kind'] = 'info') => {
+      if (!markNotifSeen(dedupeKey)) return;
+      const id = ++toastCounterRef.current;
+      setToasts((prev) => [...prev.slice(-3), { id, dedupeKey, kind, text }]);
+      const timer = window.setTimeout(() => {
+        toastTimersRef.current.delete(id);
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, NOTIF_DURATION_MS);
+      toastTimersRef.current.set(id, timer);
+    },
+    [markNotifSeen]
+  );
+
+  // Banner thông báo tổng hợp chất (chỉ hiện 1 lần cho mỗi sự kiện, tự tắt sau 5s hoặc khi người chơi thao tác)
+  const showSynthesisBannerOnce = useCallback(
+    (dedupeKey: string, banner: SynthesisBannerData) => {
+      if (!markNotifSeen(dedupeKey)) return;
+      if (synthTimerRef.current !== null) {
+        window.clearTimeout(synthTimerRef.current);
+      }
+      setSynthesisBanner(banner);
+      synthTimerRef.current = window.setTimeout(() => {
+        synthTimerRef.current = null;
+        setSynthesisBanner((cur) => (cur?.id === banner.id ? null : cur));
+      }, NOTIF_DURATION_MS);
+    },
+    [markNotifSeen]
+  );
 
   const animateLpRoll = useCallback((from: number, to: number, setter: (val: number) => void) => {
     if (from === to) {
@@ -150,6 +261,28 @@ export function MatchArenaPage() {
         lastClashEventIdRef.current = next.lastCombatClash?.eventId ?? 0;
         lastEffectEventIdRef.current = next.lastEffectVisual?.eventId ?? 0;
         lastChallengeIdRef.current = next.activeChallenge?.challengeInstanceId ?? null;
+
+        // Đánh dấu toàn bộ sự kiện cũ đã tồn tại trước khi tải trang/reconnect là đã đọc -> không hiển thị lại
+        if (next.lastCombatClash) markNotifSeen(`clash:${next.lastCombatClash.eventId}`);
+        if (next.lastEffectVisual) {
+          markNotifSeen(`effect:${next.lastEffectVisual.eventId}`);
+          markNotifSeen(`synth-fx:${next.lastEffectVisual.eventId}`);
+        }
+        for (const l of next.recentLogs) {
+          markNotifSeen(`log:${l.sequenceNumber}`);
+          markNotifSeen(`synth-log:${l.sequenceNumber}`);
+        }
+        for (const code of next.newlyUnlockedCardCodes || []) {
+          markNotifSeen(`unlock:${code}`);
+        }
+
+        if (next.status === 'Finished') {
+          setFinalCountdownSec(null);
+          setShowResultModal(true);
+        } else {
+          setFinalCountdownSec(null);
+          setShowResultModal(false);
+        }
       } else if (next.version > prev.version) {
         const myDelta = next.viewer.lifePoints - prev.viewer.lifePoints;
         const oppDelta = next.opponent.lifePoints - prev.opponent.lifePoints;
@@ -167,12 +300,14 @@ export function MatchArenaPage() {
           window.setTimeout(() => setOppLpFx((cur) => (cur?.key === fxKey ? null : cur)), 1400);
         }
 
-        // 1. Compact non-blocking combat clash banner
+        // 1. Compact non-blocking combat clash banner (5s hoặc biến mất khi thao tác)
         let clashTriggered = false;
         if (next.lastCombatClash && next.lastCombatClash.eventId > lastClashEventIdRef.current) {
           lastClashEventIdRef.current = next.lastCombatClash.eventId;
           clashTriggered = true;
-          setActiveClash(next.lastCombatClash);
+          if (markNotifSeen(`clash:${next.lastCombatClash.eventId}`)) {
+            setActiveClash(next.lastCombatClash);
+          }
           audioService.playAttackClash(
             next.lastCombatClash.damageToDefenderLp,
             next.lastCombatClash.damageToAttackerLp,
@@ -180,39 +315,67 @@ export function MatchArenaPage() {
           );
         }
 
-        // 2. Live battlefield effect visuals (Spell / Trap / Synthesis / Shield / Buff)
+        // 2. Live battlefield effect visuals + Thông báo Tổng hợp chất chuyên biệt (chỉ hiện 1 lần)
+        let synthesisNotifiedFromFx = false;
         if (next.lastEffectVisual && next.lastEffectVisual.eventId > lastEffectEventIdRef.current) {
           lastEffectEventIdRef.current = next.lastEffectVisual.eventId;
           const fx = next.lastEffectVisual;
           setActiveEffectFx(fx);
           window.setTimeout(() => {
             setActiveEffectFx((cur) => (cur?.eventId === fx.eventId ? null : cur));
-          }, 2200);
-          pushToast(`✨ ${fx.headlineVi}: ${fx.detailVi}`, 'effect', 2500);
+          }, 2600);
+
+          const isSynthEffect =
+            fx.effectKind === 'Synthesis' || fx.headlineVi.toUpperCase().includes('TỔNG HỢP');
+
+          if (isSynthEffect) {
+            synthesisNotifiedFromFx = true;
+            const def = catalogMap.get(fx.cardCode);
+            showSynthesisBannerOnce(`synth-fx:${fx.eventId}`, {
+              id: `fx-${fx.eventId}`,
+              cardCode: fx.cardCode,
+              cardName: fx.cardName,
+              formula: fx.formula,
+              artworkPath: def?.artworkPath || '',
+              statText: fx.statDeltaText || (def ? `ATK ${def.baseAtk} / DEF ${def.baseDef}` : ''),
+              headlineVi: `⚗️ ${fx.headlineVi}`,
+              summaryVi: fx.detailVi,
+            });
+            pushToastOnce(`effect:${fx.eventId}`, `⚗️ Tổng hợp chất: ${fx.detailVi}`, 'effect');
+          } else {
+            pushToastOnce(`effect:${fx.eventId}`, `✨ ${fx.headlineVi}: ${fx.detailVi}`, 'effect');
+          }
 
           if (fx.effectKind === 'TrapTrigger') audioService.playSfx('trapTrigger');
           else if (fx.effectKind === 'Shield') audioService.playSfx('shieldProtect');
           else if (fx.effectKind === 'StatBuff') audioService.playSfx('statBuff');
-          else if (fx.effectKind === 'Synthesis') audioService.playSfx('synthesize');
+          else if (isSynthEffect) audioService.playSfx('synthesize');
         }
 
-        // 3. Compound discovery unlock celebration
+        // 3. Compound discovery unlock celebration (chỉ hiện 1 lần cho mỗi chất mở khóa)
         if (next.newlyUnlockedCardCodes && next.newlyUnlockedCardCodes.length > 0) {
-          audioService.playSfx('unlockCompound');
-          const names = next.newlyUnlockedCardCodes
-            .map((code) => {
-              const def = catalogMap.get(code);
-              return def ? `${def.name} (${def.formula})` : code;
-            })
-            .join(', ');
-          pushToast(`🎉 Đã mở khóa Hợp chất mới vào Bộ sưu tập: ${names}!`, 'unlock', 3400);
+          const freshCodes = next.newlyUnlockedCardCodes.filter((code) => markNotifSeen(`unlock:${code}`));
+          if (freshCodes.length > 0) {
+            audioService.playSfx('unlockCompound');
+            const names = freshCodes
+              .map((code) => {
+                const def = catalogMap.get(code);
+                return def ? `${def.name} (${def.formula})` : code;
+              })
+              .join(', ');
+            pushTransientToast(`🎉 Đã mở khóa Hợp chất mới vào Bộ sưu tập: ${names}!`, 'unlock');
+          }
         }
 
         // 4. Challenge question
         if (next.activeChallenge && next.activeChallenge.challengeInstanceId !== lastChallengeIdRef.current) {
           lastChallengeIdRef.current = next.activeChallenge.challengeInstanceId;
           audioService.playSfx('challengeOpen');
-          pushToast('❓ Mở thẻ Thử Thách Hóa Học! Trả lời đúng trong 20s để nhận +300 LP!', 'info', 2600);
+          pushToastOnce(
+            `challenge:${next.activeChallenge.challengeInstanceId}`,
+            '❓ Mở thẻ Thử Thách Hóa Học! Trả lời đúng trong 20s để nhận +300 LP!',
+            'info'
+          );
         } else if (!next.activeChallenge) {
           lastChallengeIdRef.current = null;
         }
@@ -226,13 +389,34 @@ export function MatchArenaPage() {
           window.setTimeout(() => audioService.playSfx('lpHeal'), 130);
         }
 
-        // 6. Opponent action brief non-blocking toast + SFX
+        // 6. Quét log mới để bắt thông báo tổng hợp chất (phòng trường hợp AI tổng hợp rồi dùng phép khác đè LastEffectVisual)
+        // và thông báo hành động đối thủ (mỗi log chỉ hiện 1 lần duy nhất)
         const prevMaxSeq = prev.recentLogs.length > 0 ? prev.recentLogs[prev.recentLogs.length - 1].sequenceNumber : 0;
         const newLogs = next.recentLogs.filter((l) => l.sequenceNumber > prevMaxSeq);
+
+        const synthLogs = newLogs.filter((l) => l.actionType === 'Synthesize');
+        if (synthLogs.length > 0 && !synthesisNotifiedFromFx) {
+          const lastSynth = synthLogs[synthLogs.length - 1];
+          showSynthesisBannerOnce(`synth-log:${lastSynth.sequenceNumber}`, {
+            id: `log-${lastSynth.sequenceNumber}`,
+            cardCode: '',
+            cardName: 'Hợp chất mới',
+            formula: '⚗️',
+            artworkPath: '',
+            statText: 'Tổng hợp thành công',
+            headlineVi: '⚗️ TỔNG HỢP HỢP CHẤT!',
+            summaryVi: lastSynth.summaryVi,
+          });
+          pushToastOnce(`log:${lastSynth.sequenceNumber}`, `⚗️ ${lastSynth.summaryVi}`, 'effect');
+          audioService.playSfx('synthesize');
+        }
+
         const oppLogs = newLogs.filter((l) => l.actorPlayerId === next.opponent.playerId);
         if (oppLogs.length > 0 && !clashTriggered) {
           const lastOpp = oppLogs[oppLogs.length - 1];
-          pushToast(`🔔 ${lastOpp.summaryVi}`, 'info', 2300);
+          if (lastOpp.actionType !== 'Synthesize' || !synthesisNotifiedFromFx) {
+            pushToastOnce(`log:${lastOpp.sequenceNumber}`, `🔔 ${lastOpp.summaryVi}`, 'info');
+          }
           if (lastOpp.actionType === 'Attack') audioService.playSfx('attack');
           else if (lastOpp.actionType === 'Synthesize') audioService.playSfx('synthesize');
           else if (lastOpp.actionType === 'SetTrap') audioService.playSfx('trapSet');
@@ -252,19 +436,24 @@ export function MatchArenaPage() {
           audioService.playSfx(next.lastChallengeOutcome.isCorrect ? 'challengeCorrect' : 'challengeWrong');
         }
 
-        // 8. Turn start SFX
+        // 8. Turn start & card-draw SFX (phát bài sau mỗi lượt đánh hoặc rút bài từ hiệu ứng)
+        if (next.status === 'InProgress' && next.viewer.handCount > prev.viewer.handCount) {
+          window.setTimeout(() => audioService.playSfx('cardDraw'), 180);
+        }
         if (
           next.status === 'InProgress' &&
           next.activePlayerId === next.viewer.playerId &&
           (prev.activePlayerId !== next.viewer.playerId || next.turnNumber > prev.turnNumber)
         ) {
           window.setTimeout(() => audioService.playSfx('turnStart'), 160);
-          if (!next.activeChallenge) window.setTimeout(() => audioService.playSfx('cardDraw'), 300);
         }
 
+        // 9. Khi trận đấu vừa kết thúc -> HIỆN THÔNG BÁO CUỐI CÙNG 5 GIÂY (gồm số điểm của đối thủ) trước khi mở bảng kết thúc trận!
         if (prev.status !== 'Finished' && next.status === 'Finished') {
           const won = next.winnerPlayerId === next.viewer.playerId;
           window.setTimeout(() => audioService.playSfx(won ? 'victory' : 'defeat'), 240);
+          setShowResultModal(false);
+          setFinalCountdownSec(5);
         }
       }
 
@@ -284,8 +473,22 @@ export function MatchArenaPage() {
         setDiscardPickId(null);
       }
     },
-    [animateLpRoll, catalogMap, pushToast]
+    [animateLpRoll, catalogMap, markNotifSeen, pushToastOnce, pushTransientToast, showSynthesisBannerOnce]
   );
+
+  // Bộ đếm 5 giây cho Thông báo cuối cùng trước khi mở bảng Kết thúc trận
+  useEffect(() => {
+    if (finalCountdownSec === null) return;
+    if (finalCountdownSec <= 0) {
+      setFinalCountdownSec(null);
+      setShowResultModal(true);
+      return;
+    }
+    const t = window.setTimeout(() => {
+      setFinalCountdownSec((prev) => (prev !== null ? prev - 1 : null));
+    }, 1000);
+    return () => window.clearTimeout(t);
+  }, [finalCountdownSec]);
 
   useEffect(() => {
     void api.getCards().then((cards) => {
@@ -298,10 +501,13 @@ export function MatchArenaPage() {
   useEffect(() => {
     if (!matchId) return;
     let mounted = true;
+    seenNotifKeysRef.current = loadSeenNotificationKeys(matchId);
+    dismissTransientNotifications();
     setSelectedHandId(null);
     setSelectedFieldId(null);
     setTargetingMode('none');
-    setError(null);
+    setFinalCountdownSec(null);
+    setShowResultModal(false);
 
     void api
       .getMatchSnapshot(matchId)
@@ -317,16 +523,13 @@ export function MatchArenaPage() {
     const offSnap = signalRClient.onMatchSnapshot((snap) => {
       if (snap.matchId === matchId) applySnapshot(snap);
     });
-    const offEvent = signalRClient.onGameEvent((ev) => {
-      if (ev.matchId === matchId) pushToast(ev.summaryVi, 'info', 2200);
-    });
 
     return () => {
       mounted = false;
       offSnap();
-      offEvent();
+      dismissTransientNotifications();
     };
-  }, [matchId, applySnapshot, pushToast]);
+  }, [matchId, applySnapshot, dismissTransientNotifications]);
 
   // AI 5-second delay countdown & sync
   useEffect(() => {
@@ -386,9 +589,10 @@ export function MatchArenaPage() {
   const sendCommand = useCallback(
     async (cmd: CommandRequestDto, sfx?: Parameters<typeof audioService.playSfx>[0]) => {
       if (!snapshot) return;
+      // Khi người chơi thao tác -> ẩn toàn bộ thông báo cũ trước khi gửi lệnh mới
+      dismissTransientNotifications();
       audioService.startBgmOnInteraction();
       setBusy(true);
-      setError(null);
       try {
         const updated = await api.submitCommand(snapshot.matchId, cmd);
         if (sfx) audioService.playSfx(sfx);
@@ -396,16 +600,15 @@ export function MatchArenaPage() {
         setSelectedHandId(null);
         setSelectedFieldId(null);
         setTargetingMode('none');
-        setConfirmEndTurn(false);
       } catch (ex) {
         const msg = ex instanceof ApiError ? ex.message : 'Thao tác không hợp lệ.';
         setError(msg);
-        pushToast(`⚠ ${msg}`, 'error', 2800);
+        pushTransientToast(`⚠ ${msg}`, 'error');
       } finally {
         setBusy(false);
       }
     },
-    [snapshot, applySnapshot, pushToast]
+    [snapshot, applySnapshot, dismissTransientNotifications, pushTransientToast]
   );
 
   const isViewerActiveTurn = snapshot ? snapshot.activePlayerId === snapshot.viewer.playerId : false;
@@ -430,10 +633,11 @@ export function MatchArenaPage() {
 
   const inspectByCode = useCallback(
     (cardCode: string) => {
+      dismissTransientNotifications();
       const def = catalogMap.get(cardCode);
       if (def) setInspectCard(def);
     },
-    [catalogMap]
+    [catalogMap, dismissTransientNotifications]
   );
 
   const handlePlaySelectedHand = useCallback(
@@ -471,6 +675,7 @@ export function MatchArenaPage() {
       }
 
       if (selectedHandCard.category === 'Balance') {
+        dismissTransientNotifications();
         audioService.playSfx('click');
         setShowSynthesis(true);
         return;
@@ -482,9 +687,10 @@ export function MatchArenaPage() {
             .filter((s) => s.card && !s.card.isFaceDown && ['Mg', 'Al', 'Zn', 'Fe'].includes(s.card.formula))
             .map((s) => s.card!);
           if (validOpp.length > 1) {
+            dismissTransientNotifications();
             audioService.playSfx('cardSelect');
             setTargetingMode('acidSpell');
-            pushToast('Chọn 1 kim loại đứng trước H (Mg, Al, Zn, Fe) trên sân đối thủ cho Axit loãng.', 'info');
+            pushTransientToast('Chọn 1 kim loại đứng trước H (Mg, Al, Zn, Fe) trên sân đối thủ cho Axit loãng.', 'info');
             return;
           }
           await sendCommand(
@@ -501,9 +707,10 @@ export function MatchArenaPage() {
         if (selectedHandCard.sourceCardId === 19) {
           const ownCompounds = snapshot.viewer.monsterSlots.filter((s) => s.card?.category === 'Compound').map((s) => s.card!);
           if (ownCompounds.length > 1) {
+            dismissTransientNotifications();
             audioService.playSfx('cardSelect');
             setTargetingMode('electrolysis');
-            pushToast('Chọn 1 Hợp chất của bạn trên sân để Điện phân hoàn trả nguyên liệu.', 'info');
+            pushTransientToast('Chọn 1 Hợp chất của bạn trên sân để Điện phân hoàn trả nguyên liệu.', 'info');
             return;
           }
           await sendCommand(
@@ -520,9 +727,10 @@ export function MatchArenaPage() {
         if (selectedHandCard.sourceCardId === 20) {
           const oppTraps = snapshot.opponent.spellTrapSlots.filter((s) => s.card && s.card.isFaceDown).map((s) => s.card!);
           if (oppTraps.length > 1) {
+            dismissTransientNotifications();
             audioService.playSfx('cardSelect');
             setTargetingMode('litmus');
-            pushToast('Chọn 1 lá Phép/Bẫy đang úp của đối thủ để Quỳ tím kiểm tra.', 'info');
+            pushTransientToast('Chọn 1 lá Phép/Bẫy đang úp của đối thủ để Quỳ tím kiểm tra.', 'info');
             return;
           }
           await sendCommand(
@@ -539,19 +747,30 @@ export function MatchArenaPage() {
         await sendCommand({ commandType: 'ActivateSpell', cardInstanceId: selectedHandCard.instanceId }, 'spellCast');
       }
     },
-    [snapshot, selectedHandCard, isMyTurn, isDiscardPendingForMe, playPosition, sendCommand, pushToast]
+    [
+      snapshot,
+      selectedHandCard,
+      isMyTurn,
+      isDiscardPendingForMe,
+      playPosition,
+      sendCommand,
+      dismissTransientNotifications,
+      pushTransientToast,
+    ]
   );
 
+  // Nút TẤN CÔNG: chỉ cần ấn 1 lần (đánh trực tiếp hoặc đánh ngay nếu đối thủ chỉ có 1 mục tiêu hợp lệ)
   const handleAttackButton = useCallback(async () => {
     if (!snapshot || !isMyTurn || isDiscardPendingForMe) return;
+    dismissTransientNotifications();
 
     if (snapshot.turnNumber < 2) {
-      pushToast('⚠ Người đi trước không được tấn công ở Lượt 1.', 'error');
+      pushTransientToast('⚠ Người đi trước không được tấn công ở Lượt 1.', 'error');
       return;
     }
 
     if (snapshot.viewer.attacksUsedThisTurn >= 1) {
-      pushToast('⚠ Quy định: Mỗi lượt chỉ được tấn công tối đa 1 lần.', 'error');
+      pushTransientToast('⚠ Quy định: Mỗi lượt chỉ được tấn công tối đa 1 lần.', 'error');
       return;
     }
 
@@ -562,7 +781,7 @@ export function MatchArenaPage() {
       )?.card;
 
     if (!attacker) {
-      pushToast('⚠ Chọn 1 lá ở Thế Công chưa tấn công trên sân của bạn.', 'error');
+      pushTransientToast('⚠ Chọn 1 lá ở Thế Công chưa tấn công trên sân của bạn.', 'error');
       return;
     }
 
@@ -577,19 +796,33 @@ export function MatchArenaPage() {
       return;
     }
 
-    setTargetingMode('attack');
-    pushToast(`Chọn mục tiêu trên sân đối thủ cho ${attacker.name} (ATK ${attacker.effectiveAtk}).`, 'info');
-  }, [snapshot, isMyTurn, isDiscardPendingForMe, selectedFieldCard, sendCommand, pushToast]);
-
-  const handleRequestEndTurn = useCallback(() => {
-    if (!snapshot || !isMyTurn || isDiscardPendingForMe || snapshot.currentPhase === 'ChallengePending') return;
-    if (!confirmEndTurn) {
-      setConfirmEndTurn(true);
-      pushToast('Nhấn E hoặc "Xác nhận Kết lượt" một lần nữa để chuyển lượt (Esc để hủy).', 'info', 3000);
+    const validTargets = oppMonsters.filter((m) => !(isSodium && !m.isFaceDown && m.sourceCardId === 26));
+    if (validTargets.length === 1) {
+      await sendCommand({
+        commandType: 'Attack',
+        cardInstanceId: attacker.instanceId,
+        targetCardInstanceId: validTargets[0].instanceId,
+      });
       return;
     }
+
+    setTargetingMode('attack');
+    pushTransientToast(`Chọn 1 mục tiêu trên sân đối thủ cho ${attacker.name} (ATK ${attacker.effectiveAtk}).`, 'info');
+  }, [
+    snapshot,
+    isMyTurn,
+    isDiscardPendingForMe,
+    selectedFieldCard,
+    sendCommand,
+    dismissTransientNotifications,
+    pushTransientToast,
+  ]);
+
+  // Nút KẾT LƯỢT: nhấn 1 lần kết thúc lượt ngay lập tức, KHÔNG cần xác nhận lại
+  const handleEndTurnImmediate = useCallback(() => {
+    if (!snapshot || !isMyTurn || isDiscardPendingForMe || snapshot.currentPhase === 'ChallengePending') return;
     void sendCommand({ commandType: 'EndTurn' }, 'endTurn');
-  }, [snapshot, isMyTurn, isDiscardPendingForMe, confirmEndTurn, sendCommand, pushToast]);
+  }, [snapshot, isMyTurn, isDiscardPendingForMe, sendCommand]);
 
   // ============================================================================
   // KEYBOARD SHORTCUTS (1-6, S, A, D, E, I, Enter, Esc, M)
@@ -609,8 +842,8 @@ export function MatchArenaPage() {
 
       const key = e.key.toLowerCase();
 
-      // Esc luôn đóng modal / hủy trạng thái chọn
       if (e.key === 'Escape') {
+        dismissTransientNotifications();
         if (inspectCard) {
           setInspectCard(null);
           return;
@@ -642,19 +875,17 @@ export function MatchArenaPage() {
         setTargetingMode('none');
         setSelectedHandId(null);
         setSelectedFieldId(null);
-        setConfirmEndTurn(false);
         return;
       }
 
-      // M: Tắt/bật âm thanh toàn bộ
       if (key === 'm') {
         e.preventDefault();
+        dismissTransientNotifications();
         const nextAudio = audioService.toggleMasterMute();
         void api.updateAudio(nextAudio).catch(() => {});
-        pushToast(
+        pushTransientToast(
           nextAudio.masterMuted ? '🔇 Đã tắt toàn bộ âm thanh (Master Mute).' : '🔊 Đã bật lại âm thanh.',
-          'info',
-          1800
+          'info'
         );
         return;
       }
@@ -662,12 +893,12 @@ export function MatchArenaPage() {
       if (!snapshot || snapshot.status !== 'InProgress') return;
       if (showSynthesis || showSettings || showGuideModal || showShortcutsModal || snapshot.activeChallenge) return;
 
-      // Phím 1-6: Chọn lá bài trên tay
       if (/^[1-6]$/.test(key)) {
         const idx = Number(key) - 1;
         const card = snapshot.viewer.hand[idx];
         if (card) {
           e.preventDefault();
+          dismissTransientNotifications();
           audioService.playSfx('cardSelect');
           if (isDiscardPendingForMe) {
             setDiscardPickId(card.instanceId);
@@ -680,7 +911,6 @@ export function MatchArenaPage() {
         return;
       }
 
-      // I: Xem chi tiết lá đang chọn
       if (key === 'i') {
         const card = selectedHandCard || selectedFieldCard;
         if (card) {
@@ -700,31 +930,31 @@ export function MatchArenaPage() {
         return;
       }
 
-      // S: Mở Tổng hợp Hợp chất
       if (key === 's' && snapshot.currentPhase === 'Action') {
         e.preventDefault();
+        dismissTransientNotifications();
         setShowSynthesis(true);
         return;
       }
 
-      // A: Chọn Thế Công hoặc mở Tấn công
       if (key === 'a') {
         e.preventDefault();
+        dismissTransientNotifications();
         if (selectedHandCard?.category === 'Element') {
           setPlayPosition('Attack');
-          pushToast('Đã chọn thế đặt bài: ⚔ Thế Công.', 'info', 1400);
+          pushTransientToast('Đã chọn thế đặt bài: ⚔ Thế Công.', 'info');
         } else {
           void handleAttackButton();
         }
         return;
       }
 
-      // D: Chọn Thế Thủ hoặc đổi thế Công <-> Thủ cho lá đang chọn trên sân
       if (key === 'd') {
         e.preventDefault();
+        dismissTransientNotifications();
         if (selectedHandCard?.category === 'Element') {
           setPlayPosition('Defense');
-          pushToast('Đã chọn thế đặt bài: 🛡️ Thế Thủ (Úp bài).', 'info', 1400);
+          pushTransientToast('Đã chọn thế đặt bài: 🛡️ Thế Thủ (Úp bài).', 'info');
         } else if (
           selectedFieldCard &&
           snapshot.currentPhase === 'Action' &&
@@ -736,20 +966,14 @@ export function MatchArenaPage() {
         return;
       }
 
-      // E: Kết thúc lượt (2 lần xác nhận chống bấm nhầm)
+      // E: Kết thúc lượt ngay lập tức (1 lần nhấn)
       if (key === 'e') {
         e.preventDefault();
-        handleRequestEndTurn();
+        handleEndTurnImmediate();
         return;
       }
 
-      // Enter: Xác nhận kết lượt (nếu đang chờ xác nhận) hoặc đặt bài đang chọn
       if (e.key === 'Enter') {
-        if (confirmEndTurn) {
-          e.preventDefault();
-          void sendCommand({ commandType: 'EndTurn' }, 'endTurn');
-          return;
-        }
         if (selectedHandCard && snapshot.currentPhase === 'Action') {
           e.preventDefault();
           void handlePlaySelectedHand();
@@ -774,13 +998,13 @@ export function MatchArenaPage() {
     showShortcutsModal,
     showLogDrawer,
     graveModalOwner,
-    confirmEndTurn,
     inspectByCode,
     handleAttackButton,
     handlePlaySelectedHand,
-    handleRequestEndTurn,
+    handleEndTurnImmediate,
     sendCommand,
-    pushToast,
+    dismissTransientNotifications,
+    pushTransientToast,
   ]);
 
   const handleOpponentCardClick = async (target: CardInstanceViewDto) => {
@@ -813,6 +1037,7 @@ export function MatchArenaPage() {
 
   const handleOwnFieldCardClick = async (card: CardInstanceViewDto) => {
     if (isDiscardPendingForMe) return;
+    dismissTransientNotifications();
 
     if (targetingMode === 'electrolysis' && selectedHandId) {
       await sendCommand(
@@ -837,10 +1062,13 @@ export function MatchArenaPage() {
 
   const handleRematch = async () => {
     if (!snapshot) return;
+    dismissTransientNotifications();
     setBusy(true);
     try {
       const fresh = await api.rematch(snapshot.matchId);
       setDismissedOutcomeKey(null);
+      setFinalCountdownSec(null);
+      setShowResultModal(false);
       navigate(`/dau-tri-the-bai-hoa-hoc/tran-dau/${fresh.matchId}`);
     } catch (ex) {
       setError(ex instanceof ApiError ? ex.message : 'Không thể tạo trận đấu lại.');
@@ -890,15 +1118,23 @@ export function MatchArenaPage() {
 
   return (
     <div className="arena-root">
-      {/* CORNER NON-BLOCKING TOASTS */}
+      {/* THÔNG BÁO NHỎ BÊN PHẢI MÀN HÌNH (CHỈ HIỆN 1 LẦN, TỰ ẨN SAU 5s HOẶC KHI THAO TÁC) */}
       <div className="arena-toast-stack" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className={`arena-toast-item ${t.kind}`}>
+          <div
+            key={t.id}
+            className={`arena-toast-item ${t.kind}`}
+            onClick={() => dismissSingleToast(t.id)}
+            title="Tự đóng sau 5s hoặc nhấn để đóng"
+          >
             <span>{t.text}</span>
             <button
               type="button"
               style={{ background: 'none', border: 'none', color: '#cde8ff', cursor: 'pointer', fontWeight: 800 }}
-              onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
+              onClick={(e) => {
+                e.stopPropagation();
+                dismissSingleToast(t.id);
+              }}
             >
               ✕
             </button>
@@ -906,8 +1142,43 @@ export function MatchArenaPage() {
         ))}
       </div>
 
+      {/* BANNER THÔNG BÁO TỔNG HỢP CHẤT CHUYÊN BIỆT (5s HOẶC ẨN NGAY KHI THAO TÁC) */}
+      {synthesisBanner && !activeClash && (
+        <div className="synthesis-banner-anchor" role="status" aria-live="polite">
+          <div
+            key={synthesisBanner.id}
+            className="synthesis-banner-card"
+            onClick={() => setSynthesisBanner(null)}
+            title="Tự đóng sau 5s hoặc nhấn để đóng ngay"
+          >
+            <div className="clash-mini-card" style={{ borderColor: '#d4a6ff', width: 46 }}>
+              <CardArtBox
+                artworkPath={synthesisBanner.artworkPath}
+                name={synthesisBanner.cardName}
+                formula={synthesisBanner.formula}
+                compact
+              />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <span style={{ fontWeight: 900, fontSize: 14, color: '#ecd1ff' }}>{synthesisBanner.headlineVi}</span>
+                {synthesisBanner.statText && (
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 800, color: '#78f7b6' }}>
+                    {synthesisBanner.statText}
+                  </span>
+                )}
+              </div>
+              <div style={{ fontSize: 12, color: '#eaf5ff', marginTop: 3, lineHeight: 1.35 }}>
+                {synthesisBanner.summaryVi}
+              </div>
+            </div>
+            <div key={`synth-bar-${synthesisBanner.id}`} className="clash-timer-bar" />
+          </div>
+        </div>
+      )}
+
       <div className="arena-stage">
-        {/* ROW 1: TOP HUD (NO EXTRA DECK COUNTER — CLEAN DECK + GRAVE + TOOLS) */}
+        {/* ROW 1: TOP HUD */}
         <div className="arena-top-hud">
           {/* Opponent HUD */}
           <div
@@ -953,7 +1224,10 @@ export function MatchArenaPage() {
           <div className="hud-center-banner">
             <div className="hud-game-title">HÓA HỌC CHIẾN THUẬT</div>
             <div className="hud-mode-pill">{formatModeBadge(snapshot.mode)}</div>
-            <div className="hud-match-clock" title={snapshot.isUnlimitedMatchTime ? 'Không giới hạn tổng thời gian trận' : 'Thời gian trận còn lại'}>
+            <div
+              className="hud-match-clock"
+              title={snapshot.isUnlimitedMatchTime ? 'Không giới hạn tổng thời gian trận' : 'Thời gian trận còn lại'}
+            >
               <img src="/assets/arena/icon-clock.svg" alt="" width={17} height={17} />
               <span>{snapshot.isUnlimitedMatchTime ? '∞ Không giới hạn' : formatClock(matchSec)}</span>
             </div>
@@ -968,17 +1242,38 @@ export function MatchArenaPage() {
                 <div className="hud-pile-val">{String(snapshot.viewer.mainDeckCount).padStart(2, '0')}</div>
               </div>
             </div>
-            <div className="hud-pile-stat" style={{ cursor: 'pointer' }} onClick={() => setGraveModalOwner('viewer')}>
+            <div
+              className="hud-pile-stat"
+              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                dismissTransientNotifications();
+                setGraveModalOwner('viewer');
+              }}
+            >
               <img src="/assets/arena/icon-grave.svg" alt="" />
               <div>
                 <div className="hud-pile-label">MỘ</div>
                 <div className="hud-pile-val">{String(snapshot.viewer.graveyard.length).padStart(2, '0')}</div>
               </div>
             </div>
-            <button className="btn btn-ghost btn-sm" onClick={() => setShowShortcutsModal(true)} title="Bảng phím tắt chiến thuật">
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                dismissTransientNotifications();
+                setShowShortcutsModal(true);
+              }}
+              title="Bảng phím tắt chiến thuật"
+            >
               ⌨
             </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => setShowSettings(true)} title="Cài đặt / Âm thanh / Tạm dừng">
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                dismissTransientNotifications();
+                setShowSettings(true);
+              }}
+              title="Cài đặt / Âm thanh / Tạm dừng"
+            >
               ⚙
             </button>
           </div>
@@ -1016,7 +1311,6 @@ export function MatchArenaPage() {
           </div>
 
           <div className="field-center-stack">
-            {/* 2 Ô Bài Phép / Bẫy của đối thủ */}
             <div className="spell-trap-row-wrap">
               <div className="spell-trap-row">
                 {snapshot.opponent.spellTrapSlots.map((slot) => {
@@ -1070,7 +1364,6 @@ export function MatchArenaPage() {
               </span>
             </div>
 
-            {/* 5 Ô Nguyên tố / Hợp chất của đối thủ */}
             <div className="monster-slots-group">
               {snapshot.opponent.monsterSlots.map((slot) => {
                 const card = slot.card;
@@ -1105,7 +1398,13 @@ export function MatchArenaPage() {
             </div>
           </div>
 
-          <div className="side-pile" onClick={() => setGraveModalOwner('opponent')}>
+          <div
+            className="side-pile"
+            onClick={() => {
+              dismissTransientNotifications();
+              setGraveModalOwner('opponent');
+            }}
+          >
             <div className="pile-card-box pile-grave">
               <img src="/assets/arena/icon-grave.svg" alt="" width={28} height={28} />
               <span style={{ fontSize: 9, fontWeight: 800, color: '#dce8fa' }}>
@@ -1127,7 +1426,7 @@ export function MatchArenaPage() {
           <span className="divider-arrows">❮❮❮</span>
         </div>
 
-        {/* ROW 4: PLAYER FIELD — [DECK] [5 MONSTER SLOTS + 2 SPELL/TRAP SLOTS] [GRAVE] */}
+        {/* ROW 4: PLAYER FIELD */}
         <div className="arena-field-row">
           <div className="side-pile">
             <div className="pile-card-box pile-deck">
@@ -1140,7 +1439,6 @@ export function MatchArenaPage() {
           </div>
 
           <div className="field-center-stack">
-            {/* 5 Ô Nguyên tố / Hợp chất của bạn */}
             <div className="monster-slots-group">
               {snapshot.viewer.monsterSlots.map((slot) => {
                 const card = slot.card;
@@ -1179,7 +1477,6 @@ export function MatchArenaPage() {
               })}
             </div>
 
-            {/* 2 Ô Đặt Bài Phép / Bẫy của bạn */}
             <div className="spell-trap-row-wrap">
               <div className="spell-trap-row">
                 {snapshot.viewer.spellTrapSlots.map((slot) => {
@@ -1227,7 +1524,13 @@ export function MatchArenaPage() {
             </div>
           </div>
 
-          <div className="side-pile" onClick={() => setGraveModalOwner('viewer')}>
+          <div
+            className="side-pile"
+            onClick={() => {
+              dismissTransientNotifications();
+              setGraveModalOwner('viewer');
+            }}
+          >
             <div className="pile-card-box pile-grave">
               <img src="/assets/arena/icon-grave.svg" alt="" width={28} height={28} />
               <span style={{ fontSize: 9, fontWeight: 800, color: '#dce8fa' }}>
@@ -1238,8 +1541,8 @@ export function MatchArenaPage() {
           </div>
         </div>
 
-        {/* Contextual Bar */}
-        {(selectedHandCard || selectedFieldCard || targetingMode !== 'none' || confirmEndTurn) && !isDiscardPendingForMe && (
+        {/* Contextual Bar (KHÔNG còn thanh xác nhận kết thúc lượt) */}
+        {(selectedHandCard || selectedFieldCard || targetingMode !== 'none') && !isDiscardPendingForMe && (
           <div
             style={{
               display: 'flex',
@@ -1254,23 +1557,7 @@ export function MatchArenaPage() {
               fontSize: 12,
             }}
           >
-            {confirmEndTurn && (
-              <>
-                <strong style={{ color: '#ffe680' }}>Xác nhận kết thúc lượt này?</strong>
-                <button
-                  className="btn btn-gold btn-sm"
-                  disabled={busy}
-                  onClick={() => void sendCommand({ commandType: 'EndTurn' }, 'endTurn')}
-                >
-                  ✓ Xác nhận Kết lượt (Enter / E)
-                </button>
-                <button className="btn btn-ghost btn-sm" onClick={() => setConfirmEndTurn(false)}>
-                  Hủy (Esc)
-                </button>
-              </>
-            )}
-
-            {selectedHandCard && !confirmEndTurn && (
+            {selectedHandCard && (
               <>
                 <strong>
                   Đang chọn trên tay: {selectedHandCard.name} ({selectedHandCard.formula})
@@ -1279,13 +1566,19 @@ export function MatchArenaPage() {
                   <>
                     <button
                       className={`btn btn-sm ${playPosition === 'Attack' ? 'btn-danger' : 'btn-ghost'}`}
-                      onClick={() => setPlayPosition('Attack')}
+                      onClick={() => {
+                        dismissTransientNotifications();
+                        setPlayPosition('Attack');
+                      }}
                     >
                       ⚔ Thế Công <kbd>A</kbd>
                     </button>
                     <button
                       className={`btn btn-sm ${playPosition === 'Defense' ? 'btn-primary' : 'btn-ghost'}`}
-                      onClick={() => setPlayPosition('Defense')}
+                      onClick={() => {
+                        dismissTransientNotifications();
+                        setPlayPosition('Defense');
+                      }}
                     >
                       🛡️ Thế Thủ (Úp) <kbd>D</kbd>
                     </button>
@@ -1297,7 +1590,7 @@ export function MatchArenaPage() {
               </>
             )}
 
-            {selectedFieldCard && !confirmEndTurn && (
+            {selectedFieldCard && (
               <>
                 <strong>
                   Trên sân: {selectedFieldCard.name} (ATK {selectedFieldCard.effectiveAtk} / DEF {selectedFieldCard.effectiveDef})
@@ -1322,9 +1615,10 @@ export function MatchArenaPage() {
                     disabled={busy}
                     onClick={() => {
                       if (selectedFieldCard.sourceCardId === 2) {
+                        dismissTransientNotifications();
                         audioService.playSfx('cardSelect');
                         setTargetingMode('allyBoost');
-                        pushToast('Chọn 1 lá Nguyên tố thế Công của bạn để Oxi tăng +200 ATK.', 'info');
+                        pushTransientToast('Chọn 1 lá Nguyên tố thế Công của bạn để Oxi tăng +200 ATK.', 'info');
                       } else {
                         void sendCommand({ commandType: 'ActivateCardEffect', cardInstanceId: selectedFieldCard.instanceId }, 'statBuff');
                       }
@@ -1340,7 +1634,13 @@ export function MatchArenaPage() {
             )}
 
             {targetingMode !== 'none' && (
-              <button className="btn btn-ghost btn-sm" onClick={() => setTargetingMode('none')}>
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  dismissTransientNotifications();
+                  setTargetingMode('none');
+                }}
+              >
                 Hủy chọn mục tiêu (Esc)
               </button>
             )}
@@ -1385,7 +1685,7 @@ export function MatchArenaPage() {
             </div>
           </div>
 
-          {/* Hand Cards + Dedicated 5-Use Challenge Card (5:8) */}
+          {/* Hand Cards + Dedicated 5-Use Challenge Card */}
           <div className="hand-zone">
             <div className="hand-tray-row">
               {snapshot.viewer.dedicatedChallengeCard && (
@@ -1444,6 +1744,7 @@ export function MatchArenaPage() {
                     selected={selectedHandId === card.instanceId}
                     discardSuggested={isDiscardPendingForMe && snapshot.suggestedDiscardCardInstanceId === card.instanceId}
                     onClick={() => {
+                      dismissTransientNotifications();
                       if (isDiscardPendingForMe) {
                         setDiscardPickId(card.instanceId);
                         return;
@@ -1463,7 +1764,7 @@ export function MatchArenaPage() {
             </div>
           </div>
 
-          {/* 2x2 Tactical Pad */}
+          {/* 2x2 Tactical Pad — Tấn công & Kết lượt nhấn 1 lần thực thi ngay */}
           <div className="tactical-pad-wrap">
             <div className="tactical-grid">
               <button
@@ -1481,7 +1782,10 @@ export function MatchArenaPage() {
               <button
                 className="tactical-btn synth"
                 disabled={busy || !isMyTurn || isDiscardPendingForMe || snapshot.currentPhase !== 'Action'}
-                onClick={() => setShowSynthesis(true)}
+                onClick={() => {
+                  dismissTransientNotifications();
+                  setShowSynthesis(true);
+                }}
               >
                 <span className="tactical-btn-left">
                   <img src="/assets/arena/icon-synth.svg" alt="" />
@@ -1512,11 +1816,11 @@ export function MatchArenaPage() {
               <button
                 className="tactical-btn endturn"
                 disabled={busy || !isMyTurn || isDiscardPendingForMe || snapshot.currentPhase === 'ChallengePending'}
-                onClick={handleRequestEndTurn}
+                onClick={handleEndTurnImmediate}
               >
                 <span className="tactical-btn-left">
                   <img src="/assets/arena/icon-endturn.svg" alt="" />
-                  <span>{confirmEndTurn ? 'XÁC NHẬN?' : 'KẾT LƯỢT'}</span>
+                  <span>KẾT LƯỢT</span>
                 </span>
                 <kbd>E</kbd>
               </button>
@@ -1528,16 +1832,44 @@ export function MatchArenaPage() {
             </div>
 
             <div className="tactical-tools-row">
-              <button className="btn btn-ghost btn-sm" style={{ flex: 1 }} onClick={() => setShowLogDrawer(true)}>
+              <button
+                className="btn btn-ghost btn-sm"
+                style={{ flex: 1 }}
+                onClick={() => {
+                  dismissTransientNotifications();
+                  setShowLogDrawer(true);
+                }}
+              >
                 📜 Nhật ký ({snapshot.recentLogs.length})
               </button>
-              <button className="btn btn-ghost btn-sm" onClick={() => setShowGuideModal(true)} title="Xem hướng dẫn trong trận (không mất tiến trình)">
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  dismissTransientNotifications();
+                  setShowGuideModal(true);
+                }}
+                title="Xem hướng dẫn trong trận (không mất tiến trình)"
+              >
                 📖 Luật
               </button>
-              <button className="btn btn-ghost btn-sm" onClick={() => setShowShortcutsModal(true)} title="Phím tắt chiến thuật">
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  dismissTransientNotifications();
+                  setShowShortcutsModal(true);
+                }}
+                title="Phím tắt chiến thuật"
+              >
                 ⌨
               </button>
-              <button className="btn btn-ghost btn-sm" onClick={() => setShowSettings(true)} title="Lưu / Tạm dừng / Âm thanh">
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  dismissTransientNotifications();
+                  setShowSettings(true);
+                }}
+                title="Lưu / Tạm dừng / Âm thanh"
+              >
                 💾
               </button>
               <button className="btn btn-ghost btn-sm" onClick={() => navigate('/dau-tri-the-bai-hoa-hoc')} title="Về trang chủ">
@@ -1568,10 +1900,10 @@ export function MatchArenaPage() {
         </span>
       </footer>
 
-      {/* COMPACT NON-BLOCKING SLIDING COMBAT BAR */}
+      {/* COMPACT NON-BLOCKING SLIDING COMBAT BAR (5s / TẮT NGAY KHI THAO TÁC) */}
       <CombatClashOverlay clash={activeClash} onClose={() => setActiveClash(null)} />
 
-      {/* 6-CARD HAND LIMIT DISCARD MODAL (PERSISTENT UNTIL HAND <= 6) */}
+      {/* 6-CARD HAND LIMIT DISCARD MODAL */}
       {isDiscardPendingForMe && (
         <div className="modal-backdrop">
           <div className="modal-box" style={{ maxWidth: 680, borderColor: '#ffe070' }}>
@@ -1674,7 +2006,7 @@ export function MatchArenaPage() {
         }}
         onSaveMatch={async (name) => {
           await api.saveMatch(snapshot.matchId, name);
-          pushToast(`💾 Đã lưu trận đấu "${name}" thành công!`, 'info');
+          pushTransientToast(`💾 Đã lưu trận đấu "${name}" thành công!`, 'info');
         }}
         onSurrender={async () => {
           await sendCommand({ commandType: 'Surrender' }, 'defeat');
@@ -1731,8 +2063,66 @@ export function MatchArenaPage() {
         </div>
       )}
 
-      {/* Match Result Modal */}
-      {snapshot.status === 'Finished' && (
+      {/* THÔNG BÁO CUỐI CÙNG 5 GIÂY TRƯỚC KHI MỞ BẢNG KẾT THÚC TRẬN (CÓ ĐIỂM SỐ ĐỐI THỦ) */}
+      {snapshot.status === 'Finished' && finalCountdownSec !== null && !showResultModal && (
+        <div className="final-countdown-anchor" role="status" aria-live="assertive">
+          <div className="final-countdown-card">
+            <div style={{ fontSize: 11.5, fontWeight: 900, letterSpacing: '0.08em', color: '#ffe680' }}>
+              ⚡ THÔNG BÁO CUỐI TRẬN · TỔNG KẾT SAU {finalCountdownSec} GIÂY
+            </div>
+            <h2
+              className="section-title"
+              style={{
+                fontSize: 23,
+                marginTop: 6,
+                color:
+                  snapshot.winnerPlayerId === snapshot.viewer.playerId
+                    ? 'var(--cat-spell)'
+                    : snapshot.winnerPlayerId === null
+                    ? 'var(--hud-turn-gold)'
+                    : '#ff9692',
+              }}
+            >
+              {snapshot.winnerPlayerId === snapshot.viewer.playerId
+                ? '🏆 BẠN ĐÃ GIÀNH CHIẾN THẮNG!'
+                : snapshot.winnerPlayerId === null
+                ? '🤝 TRẬN ĐẤU HÒA!'
+                : '💔 BẠN ĐÃ THUA TRẬN NÀY!'}
+            </h2>
+            <p className="muted-text" style={{ marginTop: 6, fontSize: 13.5, color: '#e6f4ff' }}>
+              {snapshot.endReasonVi || snapshot.endReason}
+            </p>
+
+            <div className="final-score-row">
+              <div className="final-score-box">
+                <div style={{ fontSize: 11, fontWeight: 800, color: '#9ee7ff' }}>
+                  ĐIỂM CỦA BẠN ({snapshot.viewer.displayName})
+                </div>
+                <div className="final-score-lp" style={{ color: 'var(--cat-spell)' }}>
+                  {snapshot.viewer.lifePoints.toLocaleString('vi-VN')} LP
+                </div>
+              </div>
+              <div className="final-score-box opponent">
+                <div style={{ fontSize: 11, fontWeight: 800, color: '#ffb6b4' }}>
+                  ĐIỂM ĐỐI THỦ ({snapshot.opponent.displayName})
+                </div>
+                <div className="final-score-lp" style={{ color: '#ff8a86' }}>
+                  {snapshot.opponent.lifePoints.toLocaleString('vi-VN')} LP
+                </div>
+              </div>
+            </div>
+
+            <div style={{ fontSize: 12, color: '#cde6ff' }}>
+              Đang hiển thị kết quả cuối trận — mở bảng tổng kết sau{' '}
+              <strong style={{ color: '#ffe680', fontFamily: 'var(--font-mono)' }}>{finalCountdownSec}s</strong>...
+            </div>
+            <div className="final-countdown-timer-bar" />
+          </div>
+        </div>
+      )}
+
+      {/* Match Result Modal (chỉ mở sau khi kết thúc 5 giây Thông báo cuối cùng) */}
+      {snapshot.status === 'Finished' && showResultModal && (
         <div className="modal-backdrop">
           <div className="modal-box" style={{ maxWidth: 540, textAlign: 'center', borderColor: 'var(--hud-rank-gold)' }}>
             <h2
@@ -1760,15 +2150,15 @@ export function MatchArenaPage() {
             <div className="stat-grid" style={{ gridTemplateColumns: '1fr 1fr', margin: '18px 0' }}>
               <div className="stat-tile">
                 <div className="stat-value" style={{ color: 'var(--cat-spell)' }}>
-                  {snapshot.viewer.lifePoints}
+                  {snapshot.viewer.lifePoints.toLocaleString('vi-VN')} LP
                 </div>
-                <div className="stat-label">{snapshot.viewer.displayName} (LP)</div>
+                <div className="stat-label">Điểm của bạn · {snapshot.viewer.displayName}</div>
               </div>
               <div className="stat-tile">
                 <div className="stat-value" style={{ color: '#ff9692' }}>
-                  {snapshot.opponent.lifePoints}
+                  {snapshot.opponent.lifePoints.toLocaleString('vi-VN')} LP
                 </div>
-                <div className="stat-label">{snapshot.opponent.displayName} (LP)</div>
+                <div className="stat-label">Điểm đối thủ · {snapshot.opponent.displayName}</div>
               </div>
             </div>
 

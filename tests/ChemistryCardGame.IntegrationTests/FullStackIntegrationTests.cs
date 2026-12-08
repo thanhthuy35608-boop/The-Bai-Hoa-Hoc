@@ -177,19 +177,21 @@ public sealed class FullStackIntegrationTests : IClassFixture<ChemistryApiFactor
     }
 
     [Fact]
-    public async Task IT_04_QuickMatchQueue_PairsTwoPlayersAndMasksOpponentSecrets()
+    public async Task IT_04_QuickMatchQueue_PairsTwoPlayersMasksSecretsAndEnforces60sTurnLimit()
     {
         var (clientA, _) = await RegisterAuthenticatedClientAsync("qmA");
         var (clientB, _) = await RegisterAuthenticatedClientAsync("qmB");
 
-        await clientA.PostAsJsonAsync("/api/matchmaking/join", new { });
-        var resB = await clientB.PostAsJsonAsync("/api/matchmaking/join", new { });
+        // Dù client gửi turnTimeLimitSeconds khác 60 -> Đấu nhanh 1v1 vẫn khóa cố định 60s/lượt
+        await clientA.PostAsJsonAsync("/api/matchmaking/join", new { matchTimeLimitSeconds = 0, turnTimeLimitSeconds = 120 });
+        var resB = await clientB.PostAsJsonAsync("/api/matchmaking/join", new { matchTimeLimitSeconds = 0, turnTimeLimitSeconds = 30 });
         resB.EnsureSuccessStatusCode();
         var statusB = (await resB.Content.ReadFromJsonAsync<MatchmakingStatusDto>(JsonOpts))!;
 
         Assert.NotNull(statusB.MatchedMatchId);
         var snap = (await clientB.GetFromJsonAsync<MatchSnapshotDto>($"/api/matches/{statusB.MatchedMatchId}", JsonOpts))!;
         Assert.Equal(5, snap.Viewer.HandCount);
+        Assert.Equal(60, snap.TurnTimeLimitSeconds);
         Assert.All(snap.Opponent.Hand, c => Assert.Equal("HIDDEN", c.CardCode));
     }
 

@@ -27,6 +27,7 @@ public sealed class SavedCardInstanceDto
     public int AcidProtectionTurns { get; set; }
     public int CorrosionProtectionTurns { get; set; }
     public bool UsedOncePerTurnEffect { get; set; }
+    public int DefenseHitsTaken { get; set; }
     public List<Guid> SynthesizedFromInstanceIds { get; set; } = new();
     public List<SavedModifierDto> Modifiers { get; set; } = new();
 }

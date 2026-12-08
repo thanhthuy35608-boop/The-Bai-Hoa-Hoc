@@ -397,6 +397,7 @@ public sealed class RuleEngine
             outcome.Attacker.Definition.ArtworkPath,
             IsPlayerAvatar: false);
 
+        var defenderPos = outcome.DefenderPosition ?? outcome.Defender?.Position ?? BattlePosition.Attack;
         var defenderCardDto = outcome.Defender is not null
             ? new CombatClashCardDto(
                 outcome.Defender.InstanceId,
@@ -405,7 +406,7 @@ public sealed class RuleEngine
                 outcome.Defender.Definition.Formula,
                 outcome.Defender.Definition.Category,
                 outcome.DefenderEffectiveStat,
-                outcome.Defender.Position == BattlePosition.Attack ? "ATK" : "DEF",
+                defenderPos == BattlePosition.Attack ? "ATK" : "DEF",
                 outcome.Defender.Definition.ArtworkPath,
                 IsPlayerAvatar: false)
             : new CombatClashCardDto(
@@ -422,8 +423,10 @@ public sealed class RuleEngine
         var headline = outcome.IsDirectAttack
             ? "TẤN CÔNG TRỰC TIẾP!"
             : outcome.DamageToAttackerLp > 0 && outcome.DamageToDefenderLp == 0
-                ? "PHẢN ĐÒN!"
-                : outcome.DamageToDefenderLp == 0 && outcome.DamageToAttackerLp == 0 && outcome.AttackerDestroyed && outcome.DefenderDestroyed
+                ? (defenderPos == BattlePosition.Defense && outcome.DefenderDestroyed
+                    ? "PHẢN ĐÒN · HẾT THỦ!"
+                    : "PHẢN ĐÒN!")
+                : outcome.DamageToDefenderLp == 0 && outcome.DamageToAttackerLp == 0 && outcome.DefenderDestroyed
                     ? "HÒA CHỈ SỐ!"
                     : "TẤN CÔNG!";
 
@@ -698,24 +701,24 @@ public sealed class RuleEngine
         current.TickEndOfTurn(wasActivePlayer: true);
         next.TickEndOfTurn(wasActivePlayer: false);
 
+        // Quy tắc mới: Sau mỗi lượt đánh, người chơi vừa kết thúc lượt được phát ngay 1 thẻ bài
+        var drawn = current.DrawTopCard();
+        if (drawn is null)
+        {
+            ResolveDeckOutWinner(session, current, utcNow);
+            return;
+        }
+
         session.Turn.AdvanceTurn(next.PlayerId, utcNow);
         next.StartNewTurnReset();
         current.ResetOpponentTurnDefenses();
 
-        // Bước 1 của lượt mới: rút 1 lá
-        var drawn = next.DrawTopCard();
-        if (drawn is null)
-        {
-            ResolveDeckOutWinner(session, next, utcNow);
-            return;
-        }
-
         var prefix = timedOut ? $"Hết {session.Rules.TurnTimeLimitSeconds} giây — tự động chuyển lượt. " : "";
-        var summary = $"{prefix}Bắt đầu Lượt {session.Turn.TurnNumber}: lượt của {next.DisplayName} (đã rút 1 lá).";
-        session.AppendLog(next.PlayerId, timedOut ? "TurnTimeout" : "EndTurn", summary, utcNow);
+        var summary = $"{prefix}{current.DisplayName} kết thúc lượt và được phát thêm 1 thẻ bài. Bắt đầu Lượt {session.Turn.TurnNumber}: lượt của {next.DisplayName}.";
+        session.AppendLog(current.PlayerId, timedOut ? "TurnTimeout" : "EndTurn", summary, utcNow);
         _events.Publish(new TurnChangedEvent(Guid.NewGuid(), session.MatchId, session.Turn.TurnNumber, next.PlayerId, TurnPhase.Action, utcNow, summary));
 
-        TriggerChallengeIfDrawn(session, next, drawn, utcNow);
+        // Nếu người nhận lượt đang vượt quá 6 lá trên tay (từ lá mới phát sau lượt trước) -> vào pha DiscardPending
         EnforceHandLimitAfterStateChange(session, next);
     }
 

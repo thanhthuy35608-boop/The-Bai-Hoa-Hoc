@@ -329,11 +329,13 @@ export function FieldMonsterCard({
     '--class-accent': classColor,
   } as CSSProperties;
 
+  const defenseHits = card.defenseHitsTaken ?? 0;
+
   return (
     <div
       className={`field-card ${card.position === 'Defense' ? 'defense-pose' : ''} ${
         card.isFaceDown ? 'own-facedown' : ''
-      } ${selected ? 'selected' : ''} ${
+      } ${!card.isFaceDown && defenseHits > 0 ? 'defense-damaged' : ''} ${selected ? 'selected' : ''} ${
         targetable ? 'targetable' : ''
       } ${card.hasAttackedThisTurn || card.cannotAttackNextTurn ? 'exhausted' : ''}`}
       style={style}
@@ -344,14 +346,16 @@ export function FieldMonsterCard({
           onInspect();
         }
       }}
-      title={`${card.name} (${card.formula})${card.isFaceDown ? ' [ĐANG ÚP — ĐỐI THỦ KHÔNG THẤY]' : ''} | ATK ${
-        card.effectiveAtk
-      } / DEF ${card.effectiveDef}${card.activeModifiers.length ? ' | ' + card.activeModifiers.join(', ') : ''}`}
+      title={`${card.name} (${card.formula})${card.isFaceDown ? ' [ĐANG ÚP — ĐỐI THỦ KHÔNG THẤY]' : ''}${
+        defenseHits > 0 ? ` [LÁ THỦ ĐÃ CHỊU ${defenseHits} ĐÒN — BIẾN MẤT Ở LẦN BỊ TẤN CÔNG THỨ 2]` : ''
+      } | ATK ${card.effectiveAtk} / DEF ${card.effectiveDef}${
+        card.activeModifiers.length ? ' | ' + card.activeModifiers.join(', ') : ''
+      }`}
     >
       <div className="fc-top">
         <span className="fc-formula">{card.formula}</span>
         <span className={`fc-pos-badge ${card.position === 'Attack' ? 'atk' : 'def'}`}>
-          {card.position === 'Attack' ? 'CÔNG' : card.isFaceDown ? '🔒ÚP' : 'THỦ'}
+          {card.position === 'Attack' ? 'CÔNG' : card.isFaceDown ? '🔒ÚP' : defenseHits > 0 ? '🛡1/2' : 'THỦ'}
         </span>
       </div>
 
@@ -364,6 +368,9 @@ export function FieldMonsterCard({
           compact
         />
         {card.isFaceDown && <span className="fc-own-hidden-tag">ÚP · THỦ</span>}
+        {!card.isFaceDown && defenseHits > 0 && (
+          <span className="fc-defense-hit-tag">CHỊU 1 ĐÒN · HỎNG LẦN 2</span>
+        )}
       </div>
 
       {card.activeModifiers.length > 0 && (

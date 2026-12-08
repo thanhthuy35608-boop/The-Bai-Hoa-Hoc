@@ -28,46 +28,50 @@ Mỗi phía bàn đấu gồm:
 
 ## 4. Khởi đầu trận đấu & Cấu hình thời gian
 - Mỗi người chơi rút **5 lá** đầu trận.
-- Người đi trước ở **Lượt 1**: không rút thêm bài đầu lượt và **không được tấn công**.
-- Từ **Lượt 2** trở đi: đầu lượt tự động rút **1 lá**.
-- Người chơi có thể chọn trước trận:
-  - **Tổng thời gian trận:** `Không giới hạn` (mặc định), `15 phút`, `20 phút`, hoặc `30 phút`.
-  - **Thời gian mỗi lượt:** `30s`, `60s` (mặc định), `90s`, hoặc `120s`.
+- Người đi trước ở **Lượt 1** **không được tấn công**.
+- **Sau mỗi lượt đánh (khi bấm Kết lượt hoặc hết giờ lượt):** người chơi vừa kết thúc lượt được **phát ngay thêm 1 thẻ bài** (thay cho rút ở đầu lượt sau).
+- **Cấu hình thời gian:**
+  - **Đấu nhanh 1v1 Online:** cố định mặc định **60 giây / lượt** để ghép trận công bằng.
+  - **Phòng riêng & Luyện AI:** có thể chọn **Tổng thời gian trận** (`Không giới hạn` mặc định, `15 / 20 / 30 phút`) và **Thời gian mỗi lượt** (`30s`, `60s` mặc định, `90s`, hoặc `120s`).
 
 ## 5. Giới hạn 6 lá trên tay
 - Tay bài tối đa là **6 lá**.
-- Nếu tay bài vượt quá 6 lá (sau khi rút bài hoặc nhận lại nguyên liệu từ Điện phân), trận đấu chuyển sang pha **`DiscardPending`**:
+- Nếu tay bài vượt quá 6 lá (sau khi nhận bài phát sau lượt trước hoặc nhận lại nguyên liệu từ Điện phân), khi tới lượt của bạn trận đấu chuyển sang pha **`DiscardPending`**:
   - Mọi hành động khác đều bị khóa cho đến khi người chơi chọn và xác nhận bỏ lá bài thừa vào Mộ.
   - Giao diện gợi ý lá bài cũ nhất trên tay (viền vàng), **không tự động xóa** khi người chơi chưa bấm xác nhận.
   - Chỉ tự động bỏ lá cũ nhất khi hết thời gian lượt để tránh treo trận.
 
 ## 6. Trình tự một lượt đấu
-1. **Rút bài** (từ Lượt 2).
-2. **Bỏ bài thừa** (chỉ kích hoạt nếu tay > 6 lá).
-3. **Pha Hành động (Action):**
+1. **Bỏ bài thừa** (chỉ kích hoạt nếu tay > 6 lá).
+2. **Pha Hành động (Action):**
    - Đặt tối đa **1 lá Nguyên tố** vào 1 trong 5 ô trống (Thế Công đặt ngửa hoặc Thế Thủ đặt úp).
    - Kích hoạt tối đa **1 Bài Phép** hoặc úp **1 Bài Bẫy** vào 1 trong 2 ô Phép/Bẫy.
    - Đổi thế Công ↔ Thủ tối đa **1 lần/lượt** cho mỗi lá chưa tấn công.
    - **Tổng hợp Hợp chất** từ nguyên liệu trên tay/sân.
    - Kích hoạt thẻ **Thử Thách Hóa Học** (tối đa 1 lần/lượt, 5 lần/trận; trả lời trong 20 giây; đúng **+300 LP**, sai/hết giờ 0 LP và không trừ LP).
-4. **Pha Chiến đấu (Battle — từ Lượt 2):** Tấn công tối đa **1 lần / lượt**.
-5. **Kết thúc lượt** (có bước xác nhận tránh bấm nhầm).
+3. **Pha Chiến đấu (Battle — từ Lượt 2):** Tấn công tối đa **1 lần / lượt**.
+4. **Kết thúc lượt & Phát thêm 1 thẻ bài** (nhấn 1 lần để kết lượt ngay và nhận ngay +1 thẻ bài từ Main Deck).
 
-## 7. Quy tắc Công – Thủ chuẩn
+## 7. Quy tắc Công – Thủ & Giao chiến
 - **Đặt mới ở Thế Công:** đặt **ngửa** (cả 2 bên nhìn thấy).
 - **Đặt mới ở Thế Thủ:** đặt **úp** (đối thủ chỉ thấy mặt sau `???` cho đến khi bị tấn công hoặc lật lên).
 - **Đổi Công → Thủ:** giữ trạng thái **ngửa**.
 - **Đổi Thủ (úp) → Công:** lập tức **lật ngửa**.
+- **Quy tắc chung khi giao chiến:**
+  - Thẻ bài sau khi được **sử dụng để tấn công** sẽ **KHÔNG bị hủy** (giữ lại trên sân và đánh dấu đã tấn công trong lượt).
+  - Thẻ bài **bị tấn công** sẽ **biến mất** khỏi sân (vào Mộ), ngoại trừ trường hợp đặc biệt của lá Thế Thủ ở lần bị tấn công đầu tiên dưới đây:
 - **So sánh khi tấn công vào bài Thế Công:**
-  - `ATK công > ATK thủ`: hủy bài thủ, chủ bài thủ mất `ATK công − ATK thủ` LP.
-  - `ATK công < ATK thủ`: hủy bài công, chủ bài công mất `ATK thủ − ATK công` LP.
-  - `ATK công == ATK thủ`: hủy cả 2 lá, 0 sát thương LP.
+  - `ATK công > ATK thủ`: chủ bài thủ mất `ATK công − ATK thủ` LP; **lá bị tấn công biến mất**, lá tấn công không bị hủy.
+  - `ATK công < ATK thủ`: chủ bài công mất `ATK thủ − ATK công` LP; **lá bị tấn công biến mất**, lá tấn công không bị hủy.
+  - `ATK công == ATK thủ`: 0 sát thương LP; **lá bị tấn công biến mất**, lá tấn công không bị hủy.
 - **So sánh khi tấn công vào bài Thế Thủ:**
-  - Nếu bài thủ đang úp thì lập tức **lật ngửa** trước khi tính kết quả.
-  - `ATK > DEF`: hủy bài thủ, chủ bài thủ mất `ATK − DEF` LP.
-  - `ATK < DEF`: không hủy lá nào, chủ bài công bị phản sát thương `DEF − ATK` LP.
-  - `ATK == DEF`: không hủy lá nào, 0 sát thương LP.
-- **Tấn công trực tiếp:** Khi sân đối thủ không có lá chiến đấu nào (hoặc trường hợp đặc biệt của `Na` khi đối thủ chỉ có `H₂O` đang ngửa), gây trực tiếp bằng `ATK` vào LP đối thủ.
+  - **Lần đầu bị tấn công:**
+    - `DEF > ATK` (`ATK < DEF`): **lật hiện lá bài thủ** và giữ lại trên sân (đánh dấu đã chịu 1 đòn thủ); chủ bài công chịu phản sát thương `DEF − ATK` LP, **lá tấn công không bị hủy**.
+    - `ATK > DEF`: chủ bài thủ mất `ATK − DEF` LP; **lá thủ biến mất**, lá tấn công không bị hủy.
+    - `ATK == DEF`: 0 sát thương LP; **lá thủ biến mất**, lá tấn công không bị hủy.
+  - **Lần bị tấn công thứ 2:**
+    - Vẫn tính chênh lệch LP bình thường (`ATK > DEF` trừ LP chủ bài thủ; `DEF > ATK` phản LP chủ bài công; `ATK == DEF` 0 LP), và **lá thủ luôn biến mất** (lá tấn công không bị hủy).
+- **Tấn công trực tiếp:** Khi sân đối thủ không có lá chiến đấu nào (hoặc trường hợp đặc biệt của `Na` khi đối thủ chỉ có `H₂O` đang ngửa), gây trực tiếp bằng `ATK` vào LP đối thủ và **lá tấn công không bị hủy**.
 
 ## 8. Quy trình Tổng hợp Hợp chất (Chọn nguyên liệu trước)
 1. Bấm **Tổng hợp** (`S`) → chọn các lá **Nguyên tố** trên tay hoặc trên sân (mỗi nguyên tố khác nhau chọn 1 lá) và chọn kèm **1 lá `CB-∞`** nếu tổng hợp hợp chất phức tạp.
@@ -103,10 +107,10 @@ Mỗi phía bàn đấu gồm:
 | --- | --- |
 | `1` – `6` | Chọn nhanh lá bài số 1 đến 6 trên tay |
 | `S` | Mở khung Tổng hợp Hợp chất |
-| `A` | Chọn Thế Công (khi đang chọn lá trên tay) / Bắt đầu Tấn công |
+| `A` | Chọn Thế Công (khi đang chọn lá trên tay) / Tấn công ngay (1 lần nhấn) |
 | `D` | Chọn Thế Thủ úp (khi đang chọn lá trên tay) / Đổi thế Công ↔ Thủ |
 | `I` | Xem chi tiết & Kiến thức THCS lá bài đang chọn |
 | `Enter` | Xác nhận đặt bài / hành động đang chọn |
-| `E` | Kết thúc lượt (2 bước xác nhận tránh bấm nhầm) |
+| `E` | Kết thúc lượt ngay lập tức (1 lần nhấn) |
 | `Esc` | Hủy chọn / Hủy mục tiêu / Đóng cửa sổ đang mở |
 | `M` | Tắt / Bật toàn bộ âm thanh (Master Mute) |

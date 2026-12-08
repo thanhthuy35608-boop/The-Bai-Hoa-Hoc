@@ -298,20 +298,42 @@ public sealed class Tv1GameplayUnitTests
     }
 
     [Fact]
-    public void UT_TV1_05_CombatResolver_AtkVsAtk_HigherWinsAndEqualDestroysBoth()
+    public void UT_TV1_05_CombatResolver_AtkVsAtk_AttackerStaysAndDefenderDisappears()
     {
         var (engine, session, _, p1, p2) = CreateTestMatch();
         AdvanceTurnClean(engine, session, p1);
+        // ATK > ATK: đối thủ mất 500 LP, lá bị tấn công biến mất, lá tấn công KHÔNG bị hủy
         var p2Na = PutOnField(session, p2, "HC22-004", BattlePosition.Attack); // 800 ATK
         var p1H = PutOnField(session, p1, "HC22-001", BattlePosition.Attack);  // 300 ATK
 
         engine.ExecuteCommand(session, new AttackCommand(Guid.NewGuid(), p2, p2Na.InstanceId, p1H.InstanceId), _clock.UtcNow);
         Assert.Equal(3500, session.Player1.LifePoints.CurrentLp);
+        Assert.NotNull(session.Player2.Board.FindMonster(p2Na.InstanceId));
+        Assert.True(p2Na.HasAttackedThisTurn);
+        Assert.Null(session.Player1.Board.FindMonster(p1H.InstanceId));
         Assert.Contains(p1H, session.Player1.Graveyard);
+        Assert.False(session.LastCombatClash!.AttackerDestroyed);
+        Assert.True(session.LastCombatClash!.DefenderDestroyed);
 
         AdvanceTurnClean(engine, session, p2);
         AdvanceTurnClean(engine, session, p1);
 
+        // ATK < ATK: người tấn công mất 500 LP, lá bị tấn công biến mất, lá tấn công KHÔNG bị hủy
+        var p2H = PutOnField(session, p2, "HC22-001", BattlePosition.Attack);  // 300 ATK
+        var p1Na = PutOnField(session, p1, "HC22-004", BattlePosition.Attack); // 800 ATK
+        var lp2BeforeLose = session.Player2.LifePoints.CurrentLp;
+        engine.ExecuteCommand(session, new AttackCommand(Guid.NewGuid(), p2, p2H.InstanceId, p1Na.InstanceId), _clock.UtcNow);
+        Assert.Equal(lp2BeforeLose - 500, session.Player2.LifePoints.CurrentLp);
+        Assert.NotNull(session.Player2.Board.FindMonster(p2H.InstanceId));
+        Assert.Null(session.Player1.Board.FindMonster(p1Na.InstanceId));
+        Assert.Contains(p1Na, session.Player1.Graveyard);
+        Assert.False(session.LastCombatClash!.AttackerDestroyed);
+        Assert.True(session.LastCombatClash!.DefenderDestroyed);
+
+        AdvanceTurnClean(engine, session, p2);
+        AdvanceTurnClean(engine, session, p1);
+
+        // ATK == ATK: 0 LP, lá bị tấn công biến mất, lá tấn công KHÔNG bị hủy
         var p2Fe = PutOnField(session, p2, "HC22-009", BattlePosition.Attack);
         var p1Al = PutOnField(session, p1, "HC22-007", BattlePosition.Attack);
         var lp1Before = session.Player1.LifePoints.CurrentLp;
@@ -320,40 +342,67 @@ public sealed class Tv1GameplayUnitTests
         engine.ExecuteCommand(session, new AttackCommand(Guid.NewGuid(), p2, p2Fe.InstanceId, p1Al.InstanceId), _clock.UtcNow);
         Assert.Equal(lp1Before, session.Player1.LifePoints.CurrentLp);
         Assert.Equal(lp2Before, session.Player2.LifePoints.CurrentLp);
-        Assert.Contains(p2Fe, session.Player2.Graveyard);
+        Assert.NotNull(session.Player2.Board.FindMonster(p2Fe.InstanceId));
         Assert.Contains(p1Al, session.Player1.Graveyard);
+        Assert.Equal("HÒA CHỈ SỐ!", session.LastCombatClash!.HeadlineVi);
     }
 
     [Fact]
-    public void UT_TV1_06_CombatResolver_AtkVsDef_PierceReflectAndEqualNoDestroy()
+    public void UT_TV1_06_CombatResolver_AtkVsDef_AttackerNeverDestroyed_AndDefenseSurvivesOnlyFirstHitWhenDefGreaterThanAtk()
     {
         var (engine, session, _, p1, p2) = CreateTestMatch();
         AdvanceTurnClean(engine, session, p1);
 
-        // ATK 800 > DEF 300 -> hủy lá Thủ và trừ 500 LP đối thủ
+        // 1. ATK 800 > DEF 300 -> trừ 500 LP đối thủ, lá thủ biến mất, lá tấn công KHÔNG bị hủy (và clash vẫn báo StatLabel = "DEF")
         var p2Na = PutOnField(session, p2, "HC22-004", BattlePosition.Attack);
         var p1H = PutOnField(session, p1, "HC22-001", BattlePosition.Defense);
         engine.ExecuteCommand(session, new AttackCommand(Guid.NewGuid(), p2, p2Na.InstanceId, p1H.InstanceId), _clock.UtcNow);
         Assert.Equal(3500, session.Player1.LifePoints.CurrentLp);
+        Assert.NotNull(session.Player2.Board.FindMonster(p2Na.InstanceId));
         Assert.Contains(p1H, session.Player1.Graveyard);
+        Assert.False(session.LastCombatClash!.AttackerDestroyed);
+        Assert.True(session.LastCombatClash!.DefenderDestroyed);
+        Assert.Equal("DEF", session.LastCombatClash!.DefenderCard.StatLabel);
 
         AdvanceTurnClean(engine, session, p2);
         AdvanceTurnClean(engine, session, p1);
 
-        // ATK 300 < DEF 900 -> phản 600 LP, lật ngửa lá Thủ, không hủy ai
+        // 2. Lần đầu bị tấn công với DEF 900 > ATK 300 -> phản 600 LP, lá tấn công KHÔNG bị hủy, lá thủ HIỆN LÁ BÀI và giữ lại sân (DefenseHitsTaken == 1)
         var p2H = PutOnField(session, p2, "HC22-001", BattlePosition.Attack);
         var p1Cu = PutOnField(session, p1, "HC22-010", BattlePosition.Defense);
         Assert.True(p1Cu.IsFaceDown);
         engine.ExecuteCommand(session, new AttackCommand(Guid.NewGuid(), p2, p2H.InstanceId, p1Cu.InstanceId), _clock.UtcNow);
         Assert.Equal(3400, session.Player2.LifePoints.CurrentLp);
         Assert.False(p1Cu.IsFaceDown);
+        Assert.Equal(1, p1Cu.DefenseHitsTaken);
         Assert.NotNull(session.Player2.Board.FindMonster(p2H.InstanceId));
         Assert.NotNull(session.Player1.Board.FindMonster(p1Cu.InstanceId));
+        Assert.False(session.LastCombatClash!.AttackerDestroyed);
+        Assert.False(session.LastCombatClash!.DefenderDestroyed);
+
+        // Đối thủ (P2) nhìn thấy lá Cu đã lật hiện kèm DefenseHitsTaken == 1
+        var snapForP2 = session.ToSnapshotFor(p2, _clock.UtcNow, engine.SynthesisResolver);
+        var cuView = snapForP2.Opponent.MonsterSlots.First(s => s.Card?.InstanceId == p1Cu.InstanceId).Card!;
+        Assert.False(cuView.IsFaceDown);
+        Assert.Equal("HC22-010", cuView.CardCode);
+        Assert.Equal(1, cuView.DefenseHitsTaken);
 
         AdvanceTurnClean(engine, session, p2);
         AdvanceTurnClean(engine, session, p1);
 
-        // ATK 700 == DEF 700 -> không hủy lá Thủ, 0 sát thương
+        // 3. Lần bị tấn công thứ 2 vào chính lá thủ p1Cu bằng lại chính p2H (dù DEF 900 vẫn > ATK 300) -> phản 600 LP, lá tấn công KHÔNG bị hủy, LÁ THỦ BIẾN MẤT!
+        engine.ExecuteCommand(session, new AttackCommand(Guid.NewGuid(), p2, p2H.InstanceId, p1Cu.InstanceId), _clock.UtcNow);
+        Assert.Equal(2800, session.Player2.LifePoints.CurrentLp);
+        Assert.NotNull(session.Player2.Board.FindMonster(p2H.InstanceId));
+        Assert.Null(session.Player1.Board.FindMonster(p1Cu.InstanceId));
+        Assert.Contains(p1Cu, session.Player1.Graveyard);
+        Assert.False(session.LastCombatClash!.AttackerDestroyed);
+        Assert.True(session.LastCombatClash!.DefenderDestroyed);
+
+        AdvanceTurnClean(engine, session, p2);
+        AdvanceTurnClean(engine, session, p1);
+
+        // 4. ATK 700 == DEF 700 -> DEF không lớn hơn ATK nên 0 sát thương, lá thủ biến mất, lá tấn công KHÔNG bị hủy
         var p2Fe = PutOnField(session, p2, "HC22-009", BattlePosition.Attack);
         var p1Al = PutOnField(session, p1, "HC22-007", BattlePosition.Defense);
         var lp1 = session.Player1.LifePoints.CurrentLp;
@@ -361,11 +410,13 @@ public sealed class Tv1GameplayUnitTests
         engine.ExecuteCommand(session, new AttackCommand(Guid.NewGuid(), p2, p2Fe.InstanceId, p1Al.InstanceId), _clock.UtcNow);
         Assert.Equal(lp1, session.Player1.LifePoints.CurrentLp);
         Assert.Equal(lp2, session.Player2.LifePoints.CurrentLp);
-        Assert.NotNull(session.Player1.Board.FindMonster(p1Al.InstanceId));
+        Assert.NotNull(session.Player2.Board.FindMonster(p2Fe.InstanceId));
+        Assert.Null(session.Player1.Board.FindMonster(p1Al.InstanceId));
+        Assert.Contains(p1Al, session.Player1.Graveyard);
     }
 
     [Fact]
-    public void UT_TV1_07_SodiumRule_CannotTargetWater_AndGets300BonusOnDirectAttack()
+    public void UT_TV1_07_SodiumRule_CannotTargetWater_AndGets300BonusOnDirectAttack_AttackerStays()
     {
         var (engine, session, _, p1, p2) = CreateTestMatch();
         AdvanceTurnClean(engine, session, p1);
@@ -378,6 +429,10 @@ public sealed class Tv1GameplayUnitTests
 
         engine.ExecuteCommand(session, new AttackCommand(Guid.NewGuid(), p2, p2Na.InstanceId, null), _clock.UtcNow);
         Assert.Equal(2900, session.Player1.LifePoints.CurrentLp);
+        // Luật mới: thẻ tấn công trực tiếp KHÔNG bị hủy
+        Assert.NotNull(session.Player2.Board.FindMonster(p2Na.InstanceId));
+        Assert.True(p2Na.HasAttackedThisTurn);
+        Assert.False(session.LastCombatClash!.AttackerDestroyed);
     }
 
     [Fact]
@@ -596,8 +651,9 @@ public sealed class Tv1GameplayUnitTests
         Assert.Equal(p1, session.WinnerPlayerId);
 
         var (e2, s2, _, a, _) = CreateTestMatch();
-        s2.Player2.MainDeck.Clear();
+        s2.Player1.MainDeck.Clear();
         s2.Player2.LifePoints.ApplyDamage(500);
+        // P1 kết thúc lượt -> cần phát 1 lá nhưng hết MainDeck -> DeckOut, P1 vẫn thắng nhờ LP cao hơn (4000 vs 3500)
         e2.ExecuteCommand(s2, new EndTurnCommand(Guid.NewGuid(), a), _clock.UtcNow);
         Assert.Equal(MatchStatus.Finished, s2.Status);
         Assert.Equal(MatchEndReason.DeckOut, s2.EndReason);
@@ -678,14 +734,14 @@ public sealed class Tv1GameplayUnitTests
         Assert.Equal(TurnPhase.Action, session.Turn.CurrentState.Phase);
         Assert.Contains(discarded, session.Player1.Graveyard);
 
-        // Kiểm tra hết giờ lượt khi đang ở DiscardPending -> tự bỏ lá cũ nhất & chuyển lượt sạch sẽ
+        // Kiểm tra hết giờ lượt khi đang ở DiscardPending -> tự bỏ lá cũ nhất (7->6), phát 1 lá sau lượt (6->7) & chuyển lượt sạch sẽ
         GiveHandCard(session, p1, "HC22-002"); // 7 lá
         session.Turn.TransitionTo(TurnPhase.DiscardPending);
         var oldestBeforeTimeout = session.Player1.Hand[0];
         _clock.Advance(TimeSpan.FromSeconds(61));
         Assert.True(engine.ProcessTimeouts(session, _clock.UtcNow));
         Assert.Contains(oldestBeforeTimeout, session.Player1.Graveyard);
-        Assert.Equal(6, session.Player1.Hand.Count);
+        Assert.Equal(7, session.Player1.Hand.Count);
         Assert.Equal(p2, session.Turn.ActivePlayerId);
     }
 
@@ -706,5 +762,87 @@ public sealed class Tv1GameplayUnitTests
         var snapOnline = sOnline.ToSnapshotFor(pOnline, _clock.UtcNow, eOnline.SynthesisResolver);
         Assert.False(snapOnline.AllowSynthesisHints);
         Assert.Empty(snapOnline.AvailableSyntheses);
+    }
+
+    [Fact]
+    public void UT_TV1_22_DefenseHitsTaken_PersistsAcrossSaveAndLoad_AndDisappearsOnSecondHit()
+    {
+        var (engine, session, _, p1, p2) = CreateTestMatch();
+        AdvanceTurnClean(engine, session, p1);
+
+        var p1Cu = PutOnField(session, p1, "HC22-010", BattlePosition.Defense); // DEF 900
+        var p2H1 = PutOnField(session, p2, "HC22-001", BattlePosition.Attack);  // ATK 300
+        engine.ExecuteCommand(session, new AttackCommand(Guid.NewGuid(), p2, p2H1.InstanceId, p1Cu.InstanceId), _clock.UtcNow);
+        Assert.Equal(1, p1Cu.DefenseHitsTaken);
+        Assert.False(p1Cu.IsFaceDown);
+
+        var saved = session.ExportSaveState(Guid.NewGuid(), p1, "DefenseHitSave", _clock.UtcNow);
+        var restored = MatchSession.RestoreFromSaveState(saved, _deck, _rules);
+        var restoredCu = restored.Player1.Board.FindMonster(p1Cu.InstanceId);
+        Assert.NotNull(restoredCu);
+        Assert.Equal(1, restoredCu!.DefenseHitsTaken);
+        Assert.False(restoredCu.IsFaceDown);
+
+        AdvanceTurnClean(engine, restored, p2);
+        AdvanceTurnClean(engine, restored, p1);
+        var restoredP2H = restored.Player2.Board.FindMonster(p2H1.InstanceId);
+        Assert.NotNull(restoredP2H);
+        engine.ExecuteCommand(restored, new AttackCommand(Guid.NewGuid(), p2, restoredP2H!.InstanceId, restoredCu.InstanceId), _clock.UtcNow);
+        Assert.NotNull(restored.Player2.Board.FindMonster(p2H1.InstanceId));
+        Assert.Null(restored.Player1.Board.FindMonster(restoredCu.InstanceId));
+        Assert.Contains(restoredCu, restored.Player1.Graveyard);
+    }
+
+    [Fact]
+    public void UT_TV1_23_SurrenderAndDisconnectEndReasonVi_ReflectsViewerPerspective()
+    {
+        var (engine, session, _, p1, p2) = CreateTestMatch();
+        engine.ExecuteCommand(session, new SurrenderCommand(Guid.NewGuid(), p1), _clock.UtcNow);
+
+        var p1Snap = session.ToSnapshotFor(p1, _clock.UtcNow, engine.SynthesisResolver);
+        var p2Snap = session.ToSnapshotFor(p2, _clock.UtcNow, engine.SynthesisResolver);
+        Assert.Equal(p2, p1Snap.WinnerPlayerId);
+        Assert.Equal("Bạn đã đầu hàng đối thủ", p1Snap.EndReasonVi);
+        Assert.Equal("Đối thủ đã đầu hàng", p2Snap.EndReasonVi);
+
+        var (engine2, session2, _, a, b) = CreateTestMatch();
+        engine2.ForceDisconnectForfeit(session2, a, _clock.UtcNow);
+        Assert.Equal("Bạn mất kết nối quá thời gian cho phép", session2.ToSnapshotFor(a, _clock.UtcNow, engine2.SynthesisResolver).EndReasonVi);
+        Assert.Equal("Đối thủ mất kết nối quá thời gian cho phép", session2.ToSnapshotFor(b, _clock.UtcNow, engine2.SynthesisResolver).EndReasonVi);
+    }
+
+    [Fact]
+    public void UT_TV1_24_DrawCardAfterEachTurn_DealsOneCardToEndingPlayerImmediately()
+    {
+        var (engine, session, _, p1, p2) = CreateTestMatch();
+        Assert.Equal(5, session.Player1.Hand.Count);
+        Assert.Equal(5, session.Player2.Hand.Count);
+        var p1DeckStart = session.Player1.MainDeck.Count;
+        var p2DeckStart = session.Player2.MainDeck.Count;
+
+        // Lượt 1: P1 đặt 1 lá Nguyên tố (5 -> 4 lá), rồi bấm Kết lượt -> phát ngay 1 lá cho P1 (4 -> 5 lá), P2 vẫn giữ 5 lá khi vào Lượt 2
+        var p1El = session.Player1.Hand.FirstOrDefault(c => c.Definition is ElementCard) ?? GiveHandCard(session, p1, "HC22-001");
+        if (session.Player1.Hand.Count > 5) TrimHandTo(session, p1, 5);
+        engine.ExecuteCommand(session, new PlayElementCommand(Guid.NewGuid(), p1, p1El.InstanceId, BattlePosition.Attack, 0), _clock.UtcNow);
+        Assert.Equal(4, session.Player1.Hand.Count);
+
+        engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p1), _clock.UtcNow);
+        Assert.Equal(5, session.Player1.Hand.Count);
+        Assert.Equal(p1DeckStart - 1, session.Player1.MainDeck.Count);
+        Assert.Equal(5, session.Player2.Hand.Count);
+        Assert.Equal(p2DeckStart, session.Player2.MainDeck.Count);
+        Assert.Equal(p2, session.Turn.ActivePlayerId);
+
+        // Lượt 2: P2 đặt 1 lá (5 -> 4 lá), rồi Kết lượt -> phát ngay 1 lá cho P2 (4 -> 5 lá), P1 giữ nguyên 5 lá khi vào Lượt 3
+        var p2El = session.Player2.Hand.FirstOrDefault(c => c.Definition is ElementCard) ?? GiveHandCard(session, p2, "HC22-002");
+        if (session.Player2.Hand.Count > 5) TrimHandTo(session, p2, 5);
+        engine.ExecuteCommand(session, new PlayElementCommand(Guid.NewGuid(), p2, p2El.InstanceId, BattlePosition.Defense, 0), _clock.UtcNow);
+        Assert.Equal(4, session.Player2.Hand.Count);
+
+        engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p2), _clock.UtcNow);
+        Assert.Equal(5, session.Player2.Hand.Count);
+        Assert.Equal(p2DeckStart - 1, session.Player2.MainDeck.Count);
+        Assert.Equal(5, session.Player1.Hand.Count);
+        Assert.Equal(p1, session.Turn.ActivePlayerId);
     }
 }

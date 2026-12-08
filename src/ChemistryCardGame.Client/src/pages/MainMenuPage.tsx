@@ -147,7 +147,7 @@ export function MainMenuPage({ profile }: { profile: PlayerProfileDto }) {
                 <div>
                   <div className="home-mode-title cyan">⚡ ĐẤU NHANH 1V1 ONLINE (XẾP HẠNG)</div>
                   <div className="home-mode-desc">
-                    Ghép trận theo Rating/Rank, tính điểm Elo &amp; BXH thật, tự tổng hợp không gợi ý.
+                    Ghép trận theo Rating/Rank, cố định 60s/lượt, tính điểm Elo &amp; BXH thật, tự tổng hợp không gợi ý.
                   </div>
                 </div>
                 <span className="home-mode-arrow">→</span>

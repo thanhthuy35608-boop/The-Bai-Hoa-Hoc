@@ -15,10 +15,10 @@ export function InMatchGuideModal({ open, onClose }: { open: boolean; onClose: (
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13, lineHeight: 1.6 }}>
           <div className="lab-panel" style={{ padding: 12 }}>
-            <strong style={{ color: 'var(--cat-element)' }}>1. Cấu trúc bộ bài &amp; sân đấu:</strong> Bộ bài thi đấu gồm{' '}
-            <strong>40 lá chuẩn (32 Nguyên tố + 5 Bài Phép/CB-∞ + 3 Bài Bẫy)</strong>. Mỗi bên có{' '}
-            <strong>5 ô Nguyên tố/Hợp chất</strong> và <strong>2 ô Phép/Bẫy</strong>. Tay bài tối đa{' '}
-            <strong>6 lá</strong> (vượt 6 lá cần chọn bỏ bớt).
+            <strong style={{ color: 'var(--cat-element)' }}>1. Cấu trúc bộ bài, phát bài &amp; sân đấu:</strong> Bộ bài thi đấu gồm{' '}
+            <strong>40 lá chuẩn (32 Nguyên tố + 5 Bài Phép/CB-∞ + 3 Bài Bẫy)</strong>. Mỗi bên khởi đầu <strong>5 lá</strong>,{' '}
+            <strong>sau mỗi lượt đánh được phát ngay thêm 1 thẻ bài</strong> (tay tối đa <strong>6 lá</strong>). Sân đấu gồm{' '}
+            <strong>5 ô Nguyên tố/Hợp chất</strong> và <strong>2 ô Phép/Bẫy</strong>; Đấu nhanh 1v1 cố định <strong>60s/lượt</strong>.
           </div>
 
           <div className="lab-panel" style={{ padding: 12 }}>
@@ -31,15 +31,17 @@ export function InMatchGuideModal({ open, onClose }: { open: boolean; onClose: (
           </div>
 
           <div className="lab-panel" style={{ padding: 12 }}>
-            <strong style={{ color: 'var(--hud-rank-gold)' }}>3. Quy tắc Công – Thủ chuẩn:</strong>
-            <br />• Đặt mới ở <strong>Thế Thủ</strong>: lá bài được đặt <strong>úp</strong> (đối thủ không thấy).
-            <br />• Đổi <strong>Công → Thủ</strong>: giữ <strong>ngửa</strong>. Đổi <strong>Thủ (úp) → Công</strong>:
-            lật <strong>ngửa</strong>.
-            <br />• <strong>ATK &gt; DEF</strong>: hủy bài thủ, chủ bài thủ mất <code>ATK − DEF</code> LP.
-            <br />• <strong>ATK &lt; DEF</strong>: lật bài thủ (nếu đang úp), không hủy ai, chủ bài công bị phản{' '}
-            <code>DEF − ATK</code> LP.
-            <br />• <strong>ATK = DEF</strong>: không hủy bài thủ, 0 sát thương. Tấn công tối đa{' '}
-            <strong>1 lần / lượt</strong> (từ Lượt 2).
+            <strong style={{ color: 'var(--hud-rank-gold)' }}>3. Quy tắc Công – Thủ &amp; Giao chiến:</strong>
+            <br />• Đặt mới ở <strong>Thế Thủ</strong>: lá bài được đặt <strong>úp</strong> (đối thủ không thấy). Đổi{' '}
+            <strong>Công → Thủ</strong>: giữ ngửa; đổi <strong>Thủ (úp) → Công</strong>: lật ngửa.
+            <br />• <strong>Thẻ bài tấn công KHÔNG bị hủy:</strong> Sau khi tấn công (kể cả đánh trực tiếp hay đánh vào
+            bài đối thủ), thẻ bài của người tấn công vẫn giữ lại trên sân; riêng lá đối thủ ở <strong>Thế Công</strong>{' '}
+            sau khi bị tấn công sẽ biến mất khỏi sân (vẫn tính chênh lệch LP bình thường).
+            <br />• <strong>Đặc quyền lá Thế Thủ:</strong> Ở <strong>lần đầu bị tấn công</strong>, nếu{' '}
+            <code>DEF &gt; ATK</code> đối thủ thì <strong>hiện lá bài</strong> và giữ lại trên sân (đối thủ chịu phản{' '}
+            <code>DEF − ATK</code> LP); lá thủ sẽ <strong>biến mất ở lần bị tấn công thứ 2</strong>. Nếu{' '}
+            <code>ATK ≥ DEF</code> thì lá thủ biến mất ngay (<code>ATK &gt; DEF</code> trừ thêm{' '}
+            <code>ATK − DEF</code> LP). Tấn công tối đa <strong>1 lần / lượt</strong> (từ Lượt 2).
           </div>
 
           <div className="lab-panel" style={{ padding: 12 }}>

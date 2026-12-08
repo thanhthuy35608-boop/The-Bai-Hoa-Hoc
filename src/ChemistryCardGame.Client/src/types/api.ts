@@ -283,6 +283,7 @@ export interface CardInstanceViewDto {
   activeModifiers: string[];
   chemicalClass: string;
   categoryLabelVi: string;
+  defenseHitsTaken?: number;
 }
 
 export interface FieldSlotViewDto {

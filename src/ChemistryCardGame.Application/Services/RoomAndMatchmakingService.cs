@@ -197,6 +197,8 @@ public sealed class RoomAndMatchmakingService
         return snapshot;
     }
 
+    public const int QuickMatchFixedTurnTimeSeconds = 60;
+
     public async Task<MatchmakingStatusDto> JoinQuickMatchQueueAsync(
         Guid playerId,
         string? deckId = null,
@@ -208,7 +210,9 @@ public sealed class RoomAndMatchmakingService
 
         _recentMatches.TryRemove(playerId, out _);
         _queuedDecks[playerId] = string.IsNullOrWhiteSpace(deckId) ? account.Profile.ActiveDeckId : deckId.Trim();
-        _queuedTimePrefs[playerId] = timeConfig ?? new MatchTimeConfigDto(0, 60);
+        // Đấu nhanh 1v1 Online luôn khóa cố định 60 giây/lượt để ghép trận công bằng
+        var matchTimeLimit = timeConfig?.MatchTimeLimitSeconds ?? 0;
+        _queuedTimePrefs[playerId] = new MatchTimeConfigDto(matchTimeLimit, QuickMatchFixedTurnTimeSeconds);
 
         _matchmaking.Enqueue(
             account.PlayerId, account.Profile.DisplayName, account.Profile.AvatarKey,
@@ -264,7 +268,7 @@ public sealed class RoomAndMatchmakingService
                 _clock.UtcNow,
                 TimeSpan.FromMinutes(_catalog.Balance.RoomExpireMinutes),
                 timePref.MatchTimeLimitSeconds,
-                timePref.TurnTimeLimitSeconds);
+                QuickMatchFixedTurnTimeSeconds);
             room.Join(guest, _clock.UtcNow);
             room.SetReady(host.PlayerId, true, _clock.UtcNow);
             room.SetReady(guest.PlayerId, true, _clock.UtcNow);

@@ -941,7 +941,101 @@
   height: 3.5px;
   background: linear-gradient(90deg, #5ee2ff, #ffd166, #ff6b6b);
   transform-origin: left center;
-  animation: clashTimerShrink 2.4s linear forwards;
+  animation: clashTimerShrink 5s linear forwards;
+}
+
+/* ============================================================================
+ * DEDICATED COMPOUND SYNTHESIS NOTIFICATION BANNER (5s / DISMISS ON ACTION)
+ * ============================================================================ */
+.synthesis-banner-anchor {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 86;
+  width: min(640px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.synthesis-banner-card {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 13px;
+  border-radius: 14px;
+  background: linear-gradient(125deg, rgba(48, 22, 102, 0.96) 0%, rgba(18, 52, 104, 0.96) 100%);
+  border: 2px solid #d4a6ff;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.62), 0 0 28px rgba(196, 154, 255, 0.52);
+  overflow: hidden;
+  animation: clashSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.synthesis-banner-card .clash-timer-bar {
+  background: linear-gradient(90deg, #c49aff, #54f7da, #ffe070);
+}
+
+/* ============================================================================
+ * PRE-END 5-SECOND FINAL MATCH NOTIFICATION (SHOWS OPPONENT LP BEFORE MODAL)
+ * ============================================================================ */
+.final-countdown-anchor {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 95;
+  width: min(560px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.final-countdown-card {
+  pointer-events: auto;
+  position: relative;
+  padding: 18px 22px 22px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(16, 40, 82, 0.97) 0%, rgba(44, 20, 74, 0.97) 100%);
+  border: 2.5px solid #ffd966;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.78), 0 0 36px rgba(255, 217, 102, 0.48);
+  text-align: center;
+  overflow: hidden;
+  animation: clashSlideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.final-score-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0 10px;
+}
+
+.final-score-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(8, 22, 48, 0.9);
+  border: 1.5px solid rgba(92, 212, 255, 0.45);
+}
+
+.final-score-box.opponent {
+  border-color: rgba(255, 114, 110, 0.65);
+}
+
+.final-score-lp {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.final-countdown-timer-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3cf596, #ffd966, #ff6b66);
+  transform-origin: left center;
+  animation: clashTimerShrink 5s linear forwards;
 }
 
 @keyframes clashSlideDown {
@@ -955,7 +1049,7 @@
 }
 
 /* ============================================================================
- * LIVE BATTLEFIELD EFFECT BANNER & NON-BLOCKING CORNER TOAST STACK
+ * LIVE BATTLEFIELD EFFECT BANNER & NON-BLOCKING CORNER TOAST STACK (5s / 1-TIME)
  * ============================================================================ */
 .arena-toast-stack {
   position: fixed;
@@ -971,7 +1065,9 @@
 
 .arena-toast-item {
   pointer-events: auto;
-  padding: 10px 12px;
+  position: relative;
+  overflow: hidden;
+  padding: 10px 12px 12px;
   border-radius: 10px;
   background: rgba(13, 35, 70, 0.96);
   border: 1.5px solid var(--cat-element);
@@ -983,6 +1079,19 @@
   justify-content: space-between;
   gap: 8px;
   animation: toastSlideIn 0.2s ease-out;
+  cursor: pointer;
+}
+
+.arena-toast-item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: rgba(126, 227, 255, 0.78);
+  transform-origin: left center;
+  animation: clashTimerShrink 5s linear forwards;
 }
 
 .arena-toast-item.effect {

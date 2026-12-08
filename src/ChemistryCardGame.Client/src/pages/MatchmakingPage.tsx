@@ -10,7 +10,6 @@ export function MatchmakingPage({ profile }: { profile: PlayerProfileDto }) {
   const [decks, setDecks] = useState<CustomDeckDto[]>([]);
   const [deckId, setDeckId] = useState('');
   const [matchTimeSec, setMatchTimeSec] = useState(0);
-  const [turnTimeSec, setTurnTimeSec] = useState(60);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -53,7 +52,7 @@ export function MatchmakingPage({ profile }: { profile: PlayerProfileDto }) {
       const s = await api.joinQueue({
         deckId: deckId || undefined,
         matchTimeLimitSeconds: matchTimeSec,
-        turnTimeLimitSeconds: turnTimeSec,
+        turnTimeLimitSeconds: 60,
       });
       setStatus(s);
       if (s.matchedMatchId) navigate(`/dau-tri-the-bai-hoa-hoc/tran-dau/${s.matchedMatchId}`);
@@ -84,7 +83,7 @@ export function MatchmakingPage({ profile }: { profile: PlayerProfileDto }) {
           <h2 className="section-title">⚡ ĐẤU NHANH 1V1 ONLINE (XẾP HẠNG)</h2>
           <p className="muted-text" style={{ marginTop: 6 }}>
             Hạng hiện tại: <strong style={{ color: profile.rankColorHex || 'var(--hud-rank-gold)' }}>{profile.rankIcon} {profile.rankTier} ({profile.rating} Elo)</strong> ·
-            Chế độ Online tắt gợi ý tổng hợp và cập nhật Elo công bằng.
+            Mặc định chuẩn <strong>60s / lượt</strong>, tắt gợi ý tổng hợp và cập nhật Elo công bằng.
           </p>
         </div>
 
@@ -116,13 +115,24 @@ export function MatchmakingPage({ profile }: { profile: PlayerProfileDto }) {
                 </select>
               </div>
               <div className="form-group" style={{ marginBottom: 0 }}>
-                <label className="form-label">Thời gian mỗi lượt</label>
-                <select className="form-input" value={turnTimeSec} onChange={(e) => setTurnTimeSec(Number(e.target.value))}>
-                  <option value={30}>30 giây</option>
-                  <option value={60}>60 giây (Chuẩn)</option>
-                  <option value={90}>90 giây</option>
-                  <option value={120}>120 giây</option>
-                </select>
+                <label className="form-label">Thời gian mỗi lượt (Đấu nhanh 1v1)</label>
+                <div
+                  className="form-input"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    background: 'rgba(13, 39, 77, 0.78)',
+                    borderColor: 'rgba(92, 212, 255, 0.45)',
+                    color: '#a8ecff',
+                    fontWeight: 800,
+                    cursor: 'default',
+                  }}
+                  title="Đấu nhanh 1v1 Online cố định 60 giây mỗi lượt để ghép trận công bằng"
+                >
+                  <span>⏱ 60 giây / lượt</span>
+                  <span style={{ fontSize: 11, color: '#ffe680' }}>🔒 Cố định</span>
+                </div>
               </div>
             </div>
           </div>

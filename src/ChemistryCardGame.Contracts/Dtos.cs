@@ -244,7 +244,8 @@ public sealed record CardInstanceViewDto(
     string ArtworkPath,
     IReadOnlyList<string> ActiveModifiers,
     string ChemicalClass = "",
-    string CategoryLabelVi = "");
+    string CategoryLabelVi = "",
+    int DefenseHitsTaken = 0);
 
 public sealed record FieldSlotViewDto(
     int SlotIndex,

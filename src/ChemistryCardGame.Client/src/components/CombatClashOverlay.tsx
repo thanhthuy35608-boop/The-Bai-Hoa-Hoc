@@ -3,8 +3,8 @@ import type { CombatClashDto } from '../types/api';
 import { CardArtBox } from './ChemCard';
 
 /**
- * Banner thông báo giao chiến gọn, dạng thanh trượt phía trên sân đấu (tự đóng sau 2.4 giây,
- * KHÔNG chặn thao tác trên sân, bấm vào để đóng ngay).
+ * Banner thông báo giao chiến gọn, dạng thanh trượt phía trên sân đấu (tự đóng sau 5 giây
+ * hoặc đóng ngay khi người chơi thao tác / bấm vào).
  */
 export function CombatClashOverlay({
   clash,
@@ -17,7 +17,7 @@ export function CombatClashOverlay({
     if (!clash) return;
     const t = window.setTimeout(() => {
       onClose();
-    }, 2400);
+    }, 5000);
     return () => window.clearTimeout(t);
   }, [clash, onClose]);
 
@@ -29,16 +29,17 @@ export function CombatClashOverlay({
       ? `-${clash.damageToDefenderLp.toLocaleString('vi-VN')} LP (${clash.defenderPlayerName})`
       : clash.damageToAttackerLp > 0
       ? `PHẢN -${clash.damageToAttackerLp.toLocaleString('vi-VN')} LP (${clash.attackerPlayerName})`
-      : clash.defenderDestroyed && clash.attackerDestroyed
-      ? 'HÒA · CÙNG VÀO MỘ'
+      : clash.defenderDestroyed
+      ? 'HÒA · LÁ BỊ ĐÁNH RỜI SÂN'
       : 'CHẶN THÀNH CÔNG · 0 LP';
 
   return (
     <div className="clash-banner-anchor" role="status" aria-live="polite">
       <div
+        key={clash.eventId}
         className={`clash-compact-bar ${isRebound ? 'rebound' : ''}`}
         onClick={onClose}
-        title="Nhấn để đóng nhanh thông báo giao chiến"
+        title="Tự đóng sau 5s hoặc nhấn để đóng ngay"
       >
         {/* Bên tấn công */}
         <div className="clash-mini-side">
@@ -87,7 +88,7 @@ export function CombatClashOverlay({
           </div>
         </div>
 
-        <div className="clash-timer-bar" />
+        <div key={`bar-${clash.eventId}`} className="clash-timer-bar" />
       </div>
     </div>
   );

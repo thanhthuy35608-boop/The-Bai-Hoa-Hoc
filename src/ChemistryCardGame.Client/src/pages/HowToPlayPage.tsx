@@ -82,19 +82,16 @@ export function HowToPlayPage() {
           </h2>
           <ol style={{ margin: 0, paddingLeft: 18, lineHeight: 1.75, fontSize: 13.5, color: '#e2f1ff' }}>
             <li>
-              <strong>Chuẩn bị đầu trận:</strong> Mỗi bên có <strong>4.000 LP</strong> (hồi tối đa 5.000 LP), rút 5 lá đầu tiên và có thể chọn tổng thời gian trận (<em>Không giới hạn / 15 / 20 / 30 phút</em>) cùng thời gian lượt (<em>30–120s</em>).
+              <strong>Chuẩn bị đầu trận:</strong> Mỗi bên có <strong>4.000 LP</strong> (hồi tối đa 5.000 LP), rút 5 lá đầu tiên. <strong>Đấu nhanh 1v1 Online cố định 60 giây/lượt</strong>; Phòng riêng &amp; Luyện AI cho tùy chọn tổng giờ trận (<em>Không giới hạn / 15 / 20 / 30 phút</em>) và thời gian lượt (<em>30–120s, mặc định 60s</em>).
             </li>
             <li>
-              <strong>Bước 1 — Rút bài:</strong> Người đi trước không rút thêm và không tấn công ở Lượt 1. Từ Lượt 2, đầu lượt rút 1 lá.
+              <strong>Bước 1 — Pha Hành động:</strong> Đặt tối đa <strong>1 Nguyên tố</strong> vào 5 ô chiến đấu; dùng <strong>1 Bài Phép</strong> hoặc úp <strong>1 Bài Bẫy</strong> vào 2 ô Phép/Bẫy; Tổng hợp Hợp chất; hoặc bấm thẻ Thử Thách. (Nếu tay &gt; 6 lá, chọn bỏ bớt về đúng 6 lá trước khi thao tác.)
             </li>
             <li>
-              <strong>Bước 2 — Pha Hành động:</strong> Đặt tối đa <strong>1 Nguyên tố</strong> vào 5 ô chiến đấu; dùng <strong>1 Bài Phép</strong> hoặc úp <strong>1 Bài Bẫy</strong> vào 2 ô Phép/Bẫy; Tổng hợp Hợp chất; hoặc bấm thẻ Thử Thách.
+              <strong>Bước 2 — Pha Chiến đấu (từ Lượt 2):</strong> Người đi trước không tấn công ở Lượt 1. Từ Lượt 2, tấn công tối đa <strong>1 lần / lượt</strong>.
             </li>
             <li>
-              <strong>Bước 3 — Pha Chiến đấu (từ Lượt 2):</strong> Tấn công tối đa <strong>1 lần / lượt</strong>.
-            </li>
-            <li>
-              <strong>Bước 4 — Kiểm tra 6 lá trên tay &amp; Kết lượt:</strong> Nếu vượt quá 6 lá trên tay, bạn cần chọn bỏ bớt về đúng 6 lá trước khi chuyển lượt.
+              <strong>Bước 3 — Kết lượt &amp; Phát thêm 1 thẻ bài:</strong> Sau mỗi lượt đánh (khi bấm <strong>Kết lượt</strong> hoặc hết giờ lượt), người chơi vừa đánh được <strong>phát ngay thêm 1 thẻ bài</strong> để chuẩn bị cho lượt kế tiếp!
             </li>
           </ol>
         </div>
@@ -111,10 +108,16 @@ export function HowToPlayPage() {
             <h3 className="guide-ex-title">Đặt úp, Đổi thế &amp; So sánh ATK – DEF</h3>
             <p className="guide-ex-body">
               • Đặt mới ở <strong>Thế Thủ</strong>: lá bài <strong>úp xuống</strong> (đối thủ chỉ thấy <code>???</code>).
-              <br />• Đổi <strong>Công → Thủ</strong>: giữ <strong>ngửa</strong>. Đổi <strong>Thủ (úp) → Công</strong>: lật <strong>ngửa</strong>.
-              <br />• <strong>ATK &gt; DEF</strong>: hủy bài thủ, chủ bài thủ mất <code>ATK − DEF</code> LP.
-              <br />• <strong>ATK &lt; DEF</strong>: lật bài thủ (nếu úp), không hủy ai, chủ bài công bị phản <code>DEF − ATK</code> LP.
-              <br />• <strong>ATK = DEF</strong>: không hủy bài thủ, 0 sát thương. (Công vs Công hòa → cả 2 vào Mộ).
+              Đổi <strong>Công → Thủ</strong>: giữ ngửa; đổi <strong>Thủ (úp) → Công</strong>: lật ngửa.
+              <br />• <strong>Thẻ bài tấn công KHÔNG bị hủy:</strong> Lá bài sau khi được sử dụng để{' '}
+              <strong>tấn công</strong> (kể cả đánh trực tiếp) vẫn giữ lại trên sân; còn lá bài đối thủ bị tấn công ở{' '}
+              <strong>Thế Công</strong> sẽ <strong>biến mất</strong> khỏi sân (vẫn tính chênh lệch LP).
+              <br />• <strong>Lá Thế Thủ — Lần đầu bị tấn công:</strong> Nếu <strong>DEF &gt; ATK</strong> thì{' '}
+              <strong>hiện lá bài</strong> trên sân (đối thủ chịu phản <code>DEF − ATK</code> LP và thẻ tấn công không bị
+              hủy); nếu <strong>ATK ≥ DEF</strong> thì lá thủ biến mất (<code>ATK &gt; DEF</code> trừ thêm{' '}
+              <code>ATK − DEF</code> LP).
+              <br />• <strong>Lá Thế Thủ — Lần bị tấn công thứ 2:</strong> Lá thủ luôn <strong>biến mất</strong> sau
+              giao chiến (vẫn tính chênh lệch LP bình thường).
             </p>
           </div>
 
@@ -160,11 +163,11 @@ export function HowToPlayPage() {
           {[
             ['1 – 6', 'Chọn lá bài số 1 đến 6 trên tay'],
             ['S', 'Mở khung Tổng hợp Hợp chất'],
-            ['A', 'Chọn Thế Công / Bắt đầu Tấn công'],
+            ['A', 'Chọn Thế Công / Tấn công ngay (1 lần nhấn)'],
             ['D', 'Chọn Thế Thủ (Úp) / Đổi thế Công ↔ Thủ'],
             ['I', 'Xem chi tiết & Kiến thức THCS lá đang chọn'],
             ['Enter', 'Xác nhận đặt bài / hành động đang chọn'],
-            ['E', 'Kết thúc lượt (có bước xác nhận tránh bấm nhầm)'],
+            ['E', 'Kết thúc lượt ngay lập tức (1 lần nhấn)'],
             ['Esc', 'Hủy chọn / Đóng khung hiện tại'],
             ['M', 'Tắt / Bật toàn bộ âm thanh (Master Mute)'],
           ].map(([k, desc]) => (

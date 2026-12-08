@@ -14,18 +14,20 @@ public sealed record CombatOutcome(
     int DamageToDefenderLp,
     bool AttackerDestroyed,
     bool DefenderDestroyed,
-    string SummaryVi);
+    string SummaryVi,
+    BattlePosition? DefenderPosition = null,
+    int DefenderDefenseHitsTaken = 0);
 
 /// <summary>
 /// Thuật toán cốt lõi #2 (TV1): CombatResolver O(S + M).
-/// Luật chiến đấu thống nhất (khớp Excel V2.2 & GAME_RULES.md):
+/// Luật chiến đấu cập nhật:
 /// - Cấm tấn công Lượt 1; mỗi lượt tối đa 1 lần tấn công.
-/// - Lá thế Thủ úp được lật ngửa khi bị tấn công trước khi tính chỉ số & hiệu ứng ngữ cảnh.
-/// - ATK vs ATK: bên cao hơn phá hủy bên thấp và trừ chênh lệch LP; bằng nhau phá hủy cả hai, 0 LP.
-/// - ATK vs DEF:
-///   + ATK > DEF: phá hủy lá Thủ, trừ (ATK - DEF) LP chủ lá Thủ.
-///   + ATK < DEF: không hủy lá nào, phản (DEF - ATK) LP cho người tấn công.
-///   + ATK == DEF: không hủy lá nào, 0 sát thương LP.
+/// - Các thẻ bài sau khi được sử dụng để tấn công KHÔNG bị hủy (giữ lại trên sân và đánh dấu đã tấn công trong lượt).
+/// - Các thẻ bài ở Thế Công sau khi bị tấn công sẽ biến mất khỏi sân (vào Mộ); bên có ATK thấp hơn chịu sát thương LP bằng chênh lệch.
+/// - Đối với lá ở Thế Thủ:
+///   + Lần đầu bị tấn công: nếu DEF > ATK của đối thủ thì lật hiện lá bài, giữ lại trên sân (đánh dấu đã chịu 1 đòn thủ) và phản (DEF - ATK) LP;
+///     nếu ATK >= DEF thì lá thủ biến mất (ATK > DEF trừ thêm (ATK - DEF) LP chủ lá thủ).
+///   + Lần bị tấn công thứ 2: lá thủ luôn biến mất khỏi sân sau giao chiến (vẫn tính chênh lệch LP bình thường).
 /// </summary>
 public sealed class CombatResolver
 {
@@ -58,14 +60,15 @@ public sealed class CombatResolver
         var isSodium = attacker.Definition.SourceCardId == 4; // Natri (Na)
         var opponentOnlyHasWater = opponentMonsters.Count > 0 && opponentMonsters.All(m => m.Definition.SourceCardId == 26 && !m.IsFaceDown);
 
-        // Trường hợp 1: Tấn công trực tiếp
+        // Trường hợp 1: Tấn công trực tiếp — thẻ tấn công KHÔNG bị hủy sau khi tấn công
         if (!defenderInstanceId.HasValue)
         {
             if (opponentMonsters.Count > 0 && !(isSodium && opponentOnlyHasWater))
                 throw new MatchRuleViolationException("Đối thủ vẫn còn lá Nguyên tố/Hợp chất trên sân — phải chọn mục tiêu tấn công.");
 
             var bonus = isSodium ? rules.SodiumDirectAttackBonusLp : 0;
-            var totalDmg = attacker.GetEffectiveAtk() + bonus;
+            var directAtkStat = attacker.GetEffectiveAtk();
+            var totalDmg = directAtkStat + bonus;
             var actualDmg = defenderOwner.LifePoints.ApplyDamage(totalDmg);
             attacker.HasAttackedThisTurn = true;
             attackerOwner.AttacksUsedThisTurn++;
@@ -75,13 +78,15 @@ public sealed class CombatResolver
                 attacker,
                 null,
                 IsDirectAttack: true,
-                AttackerEffectiveAtk: attacker.GetEffectiveAtk(),
+                AttackerEffectiveAtk: directAtkStat,
                 DefenderEffectiveStat: 0,
                 DamageToAttackerLp: 0,
                 DamageToDefenderLp: actualDmg,
                 AttackerDestroyed: false,
                 DefenderDestroyed: false,
-                SummaryVi: $"{attackerOwner.DisplayName} dùng {attacker.Definition.Name} tấn công trực tiếp, {defenderOwner.DisplayName} mất {actualDmg} LP{note}.");
+                SummaryVi: $"{attackerOwner.DisplayName} dùng {attacker.Definition.Name} tấn công trực tiếp, {defenderOwner.DisplayName} mất {actualDmg} LP{note}.",
+                DefenderPosition: null,
+                DefenderDefenseHitsTaken: 0);
         }
 
         // Trường hợp 2: Tấn công vào 1 lá mục tiêu trên sân đối thủ
@@ -92,12 +97,14 @@ public sealed class CombatResolver
         if (isSodium && !defender.IsFaceDown && defender.Definition.SourceCardId == 26)
             throw new MatchRuleViolationException("Hiệu ứng Natri (Na): không được chọn Nước (H₂O) của đối thủ làm mục tiêu tấn công.");
 
+        var defenderPosition = defender.Position;
+
         // Nếu lá phòng thủ đang úp -> lật ngửa để lộ danh tính & tính đúng hiệu ứng/chỉ số
         var revealedNote = "";
         if (defender.IsFaceDown)
         {
             defender.IsFaceDown = false;
-            revealedNote = $" (lật ngửa {defender.Definition.Name})";
+            revealedNote = $" (hiện lá bài {defender.Definition.Name})";
         }
 
         // Tính thưởng ATK theo ngữ cảnh trận chiến (từ dữ liệu chính thức Excel)
@@ -106,69 +113,86 @@ public sealed class CombatResolver
         if (attacker.Definition.SourceCardId == 31 && defender.Definition is ElementCard targetEl && targetEl.IsValidDiluteAcidTarget)
             battleAtkBonus += rules.HclMetalAtkBonus;
         // Flo (STT 96): +100 ATK khi tấn công lá Nguyên tố/đơn chất ở thế Thủ
-        if (attacker.Definition.SourceCardId == 96 && defender.Definition is ElementCard && defender.Position == BattlePosition.Defense)
+        if (attacker.Definition.SourceCardId == 96 && defender.Definition is ElementCard && defenderPosition == BattlePosition.Defense)
             battleAtkBonus += 100;
 
         var atkStat = attacker.GetEffectiveAtk(battleAtkBonus);
         var damageToAttacker = 0;
         var damageToDefender = 0;
+        // Luật mới: thẻ được sử dụng để tấn công KHÔNG bị hủy
         var attackerDestroyed = false;
         var defenderDestroyed = false;
+        var defenderHitNumber = defender.DefenseHitsTaken;
         int defenderStat;
         string summary;
 
-        if (defender.Position == BattlePosition.Attack)
+        if (defenderPosition == BattlePosition.Attack)
         {
             defenderStat = defender.GetEffectiveAtk();
+            // Lá thế Công sau khi bị tấn công sẽ biến mất khỏi sân
+            defenderDestroyed = true;
+
             if (atkStat > defenderStat)
             {
-                defenderDestroyed = true;
                 damageToDefender = defenderOwner.LifePoints.ApplyDamage(atkStat - defenderStat);
-                defenderOwner.SendToGraveyard(defender);
                 summary = $"{attacker.Definition.Name} (ATK {atkStat}) hạ gục {defender.Definition.Name} (ATK {defenderStat}), {defenderOwner.DisplayName} mất {damageToDefender} LP.";
             }
             else if (atkStat < defenderStat)
             {
-                attackerDestroyed = true;
                 damageToAttacker = attackerOwner.LifePoints.ApplyDamage(defenderStat - atkStat);
-                attackerOwner.SendToGraveyard(attacker);
-                summary = $"{attacker.Definition.Name} (ATK {atkStat}) bị {defender.Definition.Name} (ATK {defenderStat}) phản công, {attackerOwner.DisplayName} mất {damageToAttacker} LP.";
+                summary = $"{attacker.Definition.Name} (ATK {atkStat}) đánh vào {defender.Definition.Name} (ATK {defenderStat}): {attackerOwner.DisplayName} chịu phản công {damageToAttacker} LP, {defender.Definition.Name} rời sân.";
             }
             else
             {
-                attackerDestroyed = true;
-                defenderDestroyed = true;
-                attackerOwner.SendToGraveyard(attacker);
-                defenderOwner.SendToGraveyard(defender);
-                summary = $"{attacker.Definition.Name} hòa chỉ số với {defender.Definition.Name} (ATK {atkStat}): cả hai vào Mộ, 0 sát thương LP.";
+                summary = $"{attacker.Definition.Name} hòa chỉ số với {defender.Definition.Name} (ATK {atkStat}): 0 sát thương LP, {defender.Definition.Name} rời sân.";
             }
+
+            defenderOwner.SendToGraveyard(defender);
         }
         else
         {
             // ATK vs DEF (đã tính đủ hiệu ứng DEF ngữ cảnh trên sân: Fe+O+H2O, CaCO3, Cr, ZnO, Mn+Fe, PbCl2...)
             var ctxDefBonus = defenderOwner.GetContextualDefBonus(defender, attackerOwner, rules);
             defenderStat = defender.GetEffectiveDef(ctxDefBonus);
+            defender.DefenseHitsTaken++;
+            defenderHitNumber = defender.DefenseHitsTaken;
 
             if (atkStat > defenderStat)
             {
                 defenderDestroyed = true;
                 damageToDefender = defenderOwner.LifePoints.ApplyDamage(atkStat - defenderStat);
                 defenderOwner.SendToGraveyard(defender);
-                summary = $"{attacker.Definition.Name} (ATK {atkStat}) phá vỡ thế Thủ của {defender.Definition.Name}{revealedNote} (DEF {defenderStat}), {defenderOwner.DisplayName} mất {damageToDefender} LP.";
+                summary = $"{attacker.Definition.Name} (ATK {atkStat}) phá vỡ lá thủ {defender.Definition.Name}{revealedNote} (DEF {defenderStat}), {defenderOwner.DisplayName} mất {damageToDefender} LP.";
             }
             else if (atkStat < defenderStat)
             {
                 damageToAttacker = attackerOwner.LifePoints.ApplyDamage(defenderStat - atkStat);
-                summary = $"{attacker.Definition.Name} (ATK {atkStat}) không vượt được thế Thủ {defender.Definition.Name}{revealedNote} (DEF {defenderStat}), {attackerOwner.DisplayName} chịu phản đòn {damageToAttacker} LP.";
+
+                if (defenderHitNumber == 1)
+                {
+                    // Lần đầu bị tấn công với DEF > ATK: hiện lá bài trên sân, chỉ biến mất ở lần bị tấn công thứ 2
+                    defender.IsFaceDown = false;
+                    defenderDestroyed = false;
+                    summary = $"{attacker.Definition.Name} (ATK {atkStat}) không vượt được lá thủ {defender.Definition.Name}{revealedNote} (DEF {defenderStat}): {attackerOwner.DisplayName} chịu phản đòn {damageToAttacker} LP; {defender.Definition.Name} hiện lá bài và sẽ biến mất ở lần bị tấn công thứ 2.";
+                }
+                else
+                {
+                    // Lần bị tấn công thứ 2: lá thủ biến mất khỏi sân
+                    defenderDestroyed = true;
+                    defenderOwner.SendToGraveyard(defender);
+                    summary = $"{attacker.Definition.Name} (ATK {atkStat}) đánh vào lá thủ {defender.Definition.Name} (DEF {defenderStat}) lần thứ {defenderHitNumber}: {attackerOwner.DisplayName} chịu phản đòn {damageToAttacker} LP, {defender.Definition.Name} biến mất khỏi sân.";
+                }
             }
             else
             {
-                summary = $"{attacker.Definition.Name} (ATK {atkStat}) bằng DEF của {defender.Definition.Name}{revealedNote} ({defenderStat}): không lá nào bị phá hủy, 0 sát thương LP.";
+                // ATK == DEF: DEF không lớn hơn ATK nên lá thủ biến mất, 0 sát thương LP
+                defenderDestroyed = true;
+                defenderOwner.SendToGraveyard(defender);
+                summary = $"{attacker.Definition.Name} (ATK {atkStat}) bằng DEF của {defender.Definition.Name}{revealedNote} ({defenderStat}): 0 sát thương LP, {defender.Definition.Name} rời sân.";
             }
         }
 
-        if (!attackerDestroyed)
-            attacker.HasAttackedThisTurn = true;
+        attacker.HasAttackedThisTurn = true;
         attackerOwner.AttacksUsedThisTurn++;
 
         return new CombatOutcome(
@@ -181,6 +205,8 @@ public sealed class CombatResolver
             DamageToDefenderLp: damageToDefender,
             AttackerDestroyed: attackerDestroyed,
             DefenderDestroyed: defenderDestroyed,
-            SummaryVi: summary);
+            SummaryVi: summary,
+            DefenderPosition: defenderPosition,
+            DefenderDefenseHitsTaken: defenderHitNumber);
     }
 }
