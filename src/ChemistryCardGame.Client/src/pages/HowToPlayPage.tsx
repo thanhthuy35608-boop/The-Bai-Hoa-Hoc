@@ -48,8 +48,8 @@ export function HowToPlayPage() {
             <div className="stat-label">6. Bàn đấu: 5 Chiến đấu + 2 Phép/Bẫy</div>
           </div>
           <div className="stat-tile">
-            <div className="stat-value" style={{ color: 'var(--hud-rank-gold)' }}>6 Lá Tay</div>
-            <div className="stat-label">11. Giới hạn tay bài tối đa 6 lá</div>
+            <div className="stat-value" style={{ color: 'var(--hud-rank-gold)' }}>5 Lá Tay</div>
+            <div className="stat-label">11. Rút bù tức thì luôn đủ 5 lá (tối đa 5)</div>
           </div>
         </div>
       </div>
@@ -85,13 +85,13 @@ export function HowToPlayPage() {
               <strong>Chuẩn bị đầu trận:</strong> Mỗi bên có <strong>4.000 LP</strong> (hồi tối đa 5.000 LP), rút 5 lá đầu tiên. <strong>Đấu nhanh 1v1 Online cố định 60 giây/lượt</strong>; Phòng riêng &amp; Luyện AI cho tùy chọn tổng giờ trận (<em>Không giới hạn / 15 / 20 / 30 phút</em>) và thời gian lượt (<em>30–120s, mặc định 60s</em>).
             </li>
             <li>
-              <strong>Bước 1 — Pha Hành động:</strong> Đặt tối đa <strong>1 Nguyên tố</strong> vào 5 ô chiến đấu; dùng <strong>1 Bài Phép</strong> hoặc úp <strong>1 Bài Bẫy</strong> vào 2 ô Phép/Bẫy; Tổng hợp Hợp chất; hoặc bấm thẻ Thử Thách. (Nếu tay &gt; 6 lá, chọn bỏ bớt về đúng 6 lá trước khi thao tác.)
+              <strong>Bước 1 — Pha Hành động:</strong> Đặt tối đa <strong>1 Nguyên tố</strong> vào 5 ô chiến đấu; dùng <strong>1 Bài Phép</strong> hoặc úp <strong>1 Bài Bẫy</strong> vào 2 ô Phép/Bẫy; Tổng hợp Hợp chất; hoặc bấm thẻ Thử Thách. (Nếu hiệu ứng làm tay &gt; 5 lá, chọn bỏ bớt về đúng 5 lá trước khi thao tác.)
             </li>
             <li>
               <strong>Bước 2 — Pha Chiến đấu (từ Lượt 2):</strong> Người đi trước không tấn công ở Lượt 1. Từ Lượt 2, tấn công tối đa <strong>1 lần / lượt</strong>.
             </li>
             <li>
-              <strong>Bước 3 — Kết lượt &amp; Phát thêm 1 thẻ bài:</strong> Sau mỗi lượt đánh (khi bấm <strong>Kết lượt</strong> hoặc hết giờ lượt), người chơi vừa đánh được <strong>phát ngay thêm 1 thẻ bài</strong> để chuẩn bị cho lượt kế tiếp!
+              <strong>Bước 3 — Rút bù tức thì &amp; Kết lượt:</strong> Ngay sau mỗi lần đặt bài, kích hoạt Phép, úp Bẫy hoặc Tổng hợp (và cả khi bấm <strong>Kết lượt</strong>), hệ thống tự động <strong>rút bù tức thì từ Bộ bài chính để tay bài luôn đủ đúng 5 lá</strong> (chỉ dừng khi cạn Bộ bài chính)!
             </li>
           </ol>
         </div>
@@ -143,11 +143,11 @@ export function HowToPlayPage() {
           </div>
 
           <div className="guide-example-card">
-            <div className="guide-ex-badge green">10–12. MỞ KHÓA 188 CHẤT · 6 LÁ TAY · THẮNG THUA</div>
+            <div className="guide-ex-badge green">10–12. MỞ KHÓA 188 CHẤT · LUÔN ĐỦ 5 LÁ TAY · THẮNG THUA</div>
             <h3 className="guide-ex-title">Khám phá Bộ sưu tập &amp; Điều kiện chiến thắng</h3>
             <p className="guide-ex-body">
               • <strong>Mở khóa Hợp chất:</strong> 188 hợp chất ban đầu ở trạng thái khóa bí ẩn. Tổng hợp đúng lần đầu tiên sẽ <strong>mở khóa vĩnh viễn</strong> vào Bộ sưu tập!
-              <br />• <strong>Giới hạn 6 lá tay:</strong> Nếu có 7+ lá, trò chơi yêu cầu chọn bỏ bớt (gợi ý lá cũ nhất, chỉ tự bỏ nếu hết giờ lượt).
+              <br />• <strong>Luật luôn đủ 5 lá tay:</strong> Ngay khi đánh bài, dùng Phép/Bẫy hoặc Tổng hợp khiến tay &lt; 5 lá, hệ thống lập tức rút bù từ Main Deck để tay luôn giữ đủ <strong>5 lá</strong> (tối đa 5 lá); nếu hiệu ứng (<em>Điện phân</em>, <em>NaCl</em>) làm tay &gt; 5 lá, trò chơi yêu cầu chọn bỏ bớt về 5 lá (gợi ý lá cũ nhất, chỉ tự bỏ nếu hết giờ lượt).
               <br />• <strong>Thắng / Thua / Xếp hạng:</strong> Hạ LP đối thủ về 0 là thắng ngay; nếu hết giờ hoặc hết bộ bài thì so LP cao hơn. Elo BXH chỉ tính ở chế độ Online (Đồng III → Giáo Sư).
             </p>
           </div>
@@ -161,7 +161,7 @@ export function HowToPlayPage() {
         </h2>
         <div className="three-col-grid">
           {[
-            ['1 – 6', 'Chọn lá bài số 1 đến 6 trên tay'],
+            ['1 – 5', 'Chọn lá bài số 1 đến 5 trên tay'],
             ['S', 'Mở khung Tổng hợp Hợp chất'],
             ['A', 'Chọn Thế Công / Tấn công ngay (1 lần nhấn)'],
             ['D', 'Chọn Thế Thủ (Úp) / Đổi thế Công ↔ Thủ'],

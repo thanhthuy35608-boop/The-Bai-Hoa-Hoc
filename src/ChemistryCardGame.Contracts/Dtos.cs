@@ -423,7 +423,7 @@ public sealed record MatchSnapshotDto(
     int TurnTimeLimitSeconds = 60,
     bool IsUnlimitedMatchTime = true,
     bool AllowSynthesisHints = false,
-    int HandLimit = 6,
+    int HandLimit = 5,
     int ExcessHandCount = 0,
     Guid? SuggestedDiscardCardInstanceId = null,
     EffectVisualDto? LastEffectVisual = null,

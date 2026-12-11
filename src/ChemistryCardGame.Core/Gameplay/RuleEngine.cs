@@ -7,7 +7,7 @@ namespace ChemistryCardGame.Core.Gameplay;
 
 /// <summary>
 /// Bộ máy Luật chơi Trung tâm (TV1 — Pure C# Core, Authoritative).
-/// Điều phối Command → State Guard → Resolvers → Hand Limit (6 lá) → Win Condition → Domain Events (Observer).
+/// Điều phối Command → State Guard → Resolvers → Always-5 Hand Rule (rút bù đủ 5 lá, tối đa 5 lá) → Win Condition → Domain Events (Observer).
 /// </summary>
 public sealed class RuleEngine
 {
@@ -79,7 +79,7 @@ public sealed class RuleEngine
             p2.AttachDedicatedChallengeCard(new CardInstance(Guid.NewGuid(), p2Info.Id, challengeDef, CardZone.Hand));
         }
 
-        // Mỗi người rút 5 lá đầu trận (giới hạn tay tối đa 6 lá)
+        // Mỗi người rút 5 lá đầu trận (luôn giữ đủ 5 lá trên tay sau mỗi lượt, tối đa 5 lá)
         for (var i = 0; i < rules.StartingHandSize; i++)
         {
             p1.DrawTopNonChallengeCard();
@@ -123,7 +123,7 @@ public sealed class RuleEngine
         if (command.CommandType != GameCommandType.Surrender && session.Turn.ActivePlayerId != command.ActorPlayerId)
             throw new UnauthorizedMatchActionException("Chưa tới lượt của bạn.");
 
-        // Guard giới hạn 6 lá trên tay: nếu đang vượt quá 6 lá và không phải pha ChallengePending -> bắt buộc bỏ bài trước!
+        // Guard giới hạn tối đa 5 lá trên tay: nếu hiệu ứng làm tay vượt quá 5 lá và không phải pha ChallengePending -> bắt buộc bỏ bài trước!
         var activePlayer = session.GetPlayer(session.Turn.ActivePlayerId);
         if (command.CommandType != GameCommandType.Surrender
             && session.Turn.CurrentState.Phase != TurnPhase.ChallengePending
@@ -141,6 +141,33 @@ public sealed class RuleEngine
 
         CheckLifePointVictory(session, utcNow);
         return true;
+    }
+
+    /// <summary>
+    /// Quy tắc luôn có đủ 5 lá bài trên tay: ngay khi số lá trên tay &lt; 5 (sau đặt Nguyên tố,
+    /// kích hoạt Phép, úp Bẫy, Tổng hợp Hợp chất hoặc kết thúc lượt), hệ thống lập tức rút bù từ Main Deck
+    /// cho đến khi đủ đúng 5 lá. Nếu Main Deck đã hết: kết thúc bằng DeckOut khi triggerDeckOutOnEmpty = true.
+    /// </summary>
+    private int RefillHandToTarget(MatchSession session, PlayerMatchState player, DateTime utcNow, bool triggerDeckOutOnEmpty = false)
+    {
+        if (session.Status != MatchStatus.InProgress)
+            return 0;
+
+        var targetHandSize = Math.Max(1, Math.Min(session.Rules.StartingHandSize, session.Rules.MaxHandSize));
+        var drawnCount = 0;
+        while (player.Hand.Count < targetHandSize)
+        {
+            var drawn = player.DrawTopCard();
+            if (drawn is null)
+            {
+                if (triggerDeckOutOnEmpty)
+                    ResolveDeckOutWinner(session, player, utcNow);
+                break;
+            }
+            drawnCount++;
+        }
+
+        return drawnCount;
     }
 
     private void EnforceHandLimitAfterStateChange(MatchSession session, PlayerMatchState actor)
@@ -190,12 +217,15 @@ public sealed class RuleEngine
         actor.ElementPlayedThisTurn = true;
 
         var triggerNotes = _effectResolver.ApplyOnElementPlayTriggers(actor, card);
+        var refilled = RefillHandToTarget(session, actor, utcNow, triggerDeckOutOnEmpty: false);
         var isFaceDownDefense = cmd.Position == BattlePosition.Defense;
         var summary = isFaceDownDefense
             ? $"{actor.DisplayName} đặt úp 1 lá phòng thủ (thế Thủ) vào ô {slotIndex + 1}."
             : $"{actor.DisplayName} đặt {card.Definition.Name} ({card.Definition.Formula}) vào ô {slotIndex + 1} ở thế Công.";
         if (triggerNotes.Count > 0)
             summary += " " + string.Join(" ", triggerNotes);
+        if (refilled > 0)
+            summary += $" Rút bù ngay +{refilled} thẻ để luôn đủ {session.Rules.MaxHandSize} lá trên tay.";
 
         session.AppendLog(actor.PlayerId, "PlayElement", summary, utcNow);
         _events.Publish(new CardPlayedEvent(
@@ -233,6 +263,11 @@ public sealed class RuleEngine
         actor.SendToGraveyard(card);
         actor.SpellOrTrapPlayedThisTurn = true;
 
+        var refilled = RefillHandToTarget(session, actor, utcNow, triggerDeckOutOnEmpty: false);
+        var spellSummary = refilled > 0
+            ? $"{result.SummaryVi} Rút bù ngay +{refilled} thẻ để luôn đủ {session.Rules.MaxHandSize} lá."
+            : result.SummaryVi;
+
         session.LastEffectVisual = new EffectVisualDto(
             session.NextEffectVisualEventId(),
             result.EffectKind,
@@ -248,12 +283,12 @@ public sealed class RuleEngine
             result.StatDeltaText,
             utcNow);
 
-        session.AppendLog(actor.PlayerId, "ActivateSpell", result.SummaryVi, utcNow);
-        _events.Publish(new EffectTriggeredEvent(Guid.NewGuid(), session.MatchId, actor.PlayerId, card.Definition.CardCode, card.Definition.Name, utcNow, result.SummaryVi));
+        session.AppendLog(actor.PlayerId, "ActivateSpell", spellSummary, utcNow);
+        _events.Publish(new EffectTriggeredEvent(Guid.NewGuid(), session.MatchId, actor.PlayerId, card.Definition.CardCode, card.Definition.Name, utcNow, spellSummary));
         PublishLpChangeIfNeeded(session, opponent, oppLpBefore, card.Definition.Name, utcNow);
         PublishLpChangeIfNeeded(session, actor, actorLpBefore, card.Definition.Name, utcNow);
 
-        // Điện phân có thể trả nhiều nguyên liệu về tay -> kiểm tra giới hạn 6 lá!
+        // Điện phân có thể trả nhiều nguyên liệu về tay -> kiểm tra giới hạn 5 lá!
         EnforceHandLimitAfterStateChange(session, actor);
     }
 
@@ -272,7 +307,9 @@ public sealed class RuleEngine
         actor.Hand.Remove(card);
         actor.SpellOrTrapPlayedThisTurn = true;
 
-        var summary = $"{actor.DisplayName} úp 1 lá Bài bẫy vào ô Phép/Bẫy #{trapSlotIdx + 1}.";
+        var refilled = RefillHandToTarget(session, actor, utcNow, triggerDeckOutOnEmpty: false);
+        var summary = $"{actor.DisplayName} úp 1 lá Bài bẫy vào ô Phép/Bẫy #{trapSlotIdx + 1}."
+            + (refilled > 0 ? $" Rút bù ngay +{refilled} thẻ để luôn đủ {session.Rules.MaxHandSize} lá." : "");
         session.AppendLog(actor.PlayerId, "SetTrap", summary, utcNow);
         _events.Publish(new CardPlayedEvent(Guid.NewGuid(), session.MatchId, actor.PlayerId, card.InstanceId, "HIDDEN", "Bài bẫy úp", CardZone.FieldSpellTrap, utcNow, summary));
     }
@@ -329,9 +366,14 @@ public sealed class RuleEngine
         // Ghi nhận mở khóa hợp chất cho bộ sưu tập tài khoản người chơi
         session.RecordSynthesizedCompound(actor.PlayerId, summoned.Definition.CardCode);
 
+        // Rút bù tức thì ngay sau khi hiến tế nguyên liệu từ tay để người chơi luôn đủ 5 lá
+        var refilled = RefillHandToTarget(session, actor, utcNow, triggerDeckOutOnEmpty: false);
+
         var summary = $"{actor.DisplayName} tổng hợp thành công {summoned.Definition.Name} ({summoned.Definition.Formula}) từ [{string.Join(" + ", sacrificedNames)}].";
         if (triggerNotes.Count > 0)
             summary += " " + string.Join(" ", triggerNotes);
+        if (refilled > 0)
+            summary += $" Rút bù ngay +{refilled} thẻ để luôn đủ {session.Rules.MaxHandSize} lá.";
 
         session.LastEffectVisual = new EffectVisualDto(
             session.NextEffectVisualEventId(),
@@ -357,8 +399,8 @@ public sealed class RuleEngine
         if (drawnCard is not null)
         {
             TriggerChallengeIfDrawn(session, actor, drawnCard, utcNow);
-            EnforceHandLimitAfterStateChange(session, actor);
         }
+        EnforceHandLimitAfterStateChange(session, actor);
     }
 
     internal void ExecuteEnterBattlePhase(MatchSession session, EnterBattlePhaseCommand cmd, DateTime utcNow)
@@ -674,7 +716,7 @@ public sealed class RuleEngine
                 session.ActiveChallenge = null;
             }
 
-            // Nếu hết giờ mà vẫn vượt quá 6 lá trên tay -> tự động bỏ lá cũ nhất theo quy định hết giờ
+            // Nếu hết giờ mà vẫn vượt quá giới hạn 5 lá trên tay -> tự động bỏ lá cũ nhất theo quy định hết giờ
             while (current.Hand.Count > session.Rules.MaxHandSize)
             {
                 var oldest = current.GetOldestHandCard();
@@ -701,24 +743,28 @@ public sealed class RuleEngine
         current.TickEndOfTurn(wasActivePlayer: true);
         next.TickEndOfTurn(wasActivePlayer: false);
 
-        // Quy tắc mới: Sau mỗi lượt đánh, người chơi vừa kết thúc lượt được phát ngay 1 thẻ bài
-        var drawn = current.DrawTopCard();
-        if (drawn is null)
-        {
-            ResolveDeckOutWinner(session, current, utcNow);
+        // Bảo đảm người vừa kết thúc lượt luôn đủ 5 lá (nếu tay < 5 mà hết Main Deck -> xử DeckOut)
+        var targetHandSize = Math.Max(1, Math.Min(session.Rules.StartingHandSize, session.Rules.MaxHandSize));
+        var drawnCount = RefillHandToTarget(session, current, utcNow, triggerDeckOutOnEmpty: true);
+        if (session.Status == MatchStatus.Finished)
             return;
-        }
+
+        // Đồng thời đảm bảo người nhận lượt tới cũng đủ 5 lá nếu trước đó bị giảm tay bài
+        RefillHandToTarget(session, next, utcNow, triggerDeckOutOnEmpty: false);
 
         session.Turn.AdvanceTurn(next.PlayerId, utcNow);
         next.StartNewTurnReset();
         current.ResetOpponentTurnDefenses();
 
         var prefix = timedOut ? $"Hết {session.Rules.TurnTimeLimitSeconds} giây — tự động chuyển lượt. " : "";
-        var summary = $"{prefix}{current.DisplayName} kết thúc lượt và được phát thêm 1 thẻ bài. Bắt đầu Lượt {session.Turn.TurnNumber}: lượt của {next.DisplayName}.";
+        var drawDesc = drawnCount > 0
+            ? $"và rút bù +{drawnCount} thẻ để đủ {targetHandSize} lá trên tay"
+            : $"(tay bài đã đủ {targetHandSize} lá)";
+        var summary = $"{prefix}{current.DisplayName} kết thúc lượt {drawDesc}. Bắt đầu Lượt {session.Turn.TurnNumber}: lượt của {next.DisplayName}.";
         session.AppendLog(current.PlayerId, timedOut ? "TurnTimeout" : "EndTurn", summary, utcNow);
         _events.Publish(new TurnChangedEvent(Guid.NewGuid(), session.MatchId, session.Turn.TurnNumber, next.PlayerId, TurnPhase.Action, utcNow, summary));
 
-        // Nếu người nhận lượt đang vượt quá 6 lá trên tay (từ lá mới phát sau lượt trước) -> vào pha DiscardPending
+        // Nếu người nhận lượt đang vượt quá giới hạn 5 lá trên tay (do hiệu ứng) -> vào pha DiscardPending
         EnforceHandLimitAfterStateChange(session, next);
     }
 

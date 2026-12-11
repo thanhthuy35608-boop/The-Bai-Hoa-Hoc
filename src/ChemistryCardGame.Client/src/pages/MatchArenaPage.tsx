@@ -71,7 +71,7 @@ function formatPhaseVi(phase: string): string {
     case 'ChallengePending':
       return 'THỬ THÁCH';
     case 'DiscardPending':
-      return 'BỎ BÀI THỪA (>6 LÁ)';
+      return 'BỎ BÀI THỪA (>5 LÁ)';
     case 'Battle':
       return 'CHIẾN ĐẤU';
     case 'End':
@@ -436,9 +436,11 @@ export function MatchArenaPage() {
           audioService.playSfx(next.lastChallengeOutcome.isCorrect ? 'challengeCorrect' : 'challengeWrong');
         }
 
-        // 8. Turn start & card-draw SFX (phát bài sau mỗi lượt đánh hoặc rút bài từ hiệu ứng)
-        if (next.status === 'InProgress' && next.viewer.handCount > prev.viewer.handCount) {
-          window.setTimeout(() => audioService.playSfx('cardDraw'), 180);
+        // 8. Turn start & immediate card-refill SFX (phát âm rút bù liên tiếp khi Main Deck nạp đủ 5 lá trên tay)
+        const drawnFromDeck = Math.max(0, prev.viewer.mainDeckCount - next.viewer.mainDeckCount);
+        if (next.status === 'InProgress' && (drawnFromDeck > 0 || next.viewer.handCount > prev.viewer.handCount)) {
+          const refillCount = Math.max(1, drawnFromDeck || next.viewer.handCount - prev.viewer.handCount);
+          window.setTimeout(() => audioService.playCardRefill(refillCount), 170);
         }
         if (
           next.status === 'InProgress' &&
@@ -614,6 +616,29 @@ export function MatchArenaPage() {
   const isViewerActiveTurn = snapshot ? snapshot.activePlayerId === snapshot.viewer.playerId : false;
   const isMyTurn = snapshot ? isViewerActiveTurn && snapshot.status === 'InProgress' : false;
   const isDiscardPendingForMe = Boolean(snapshot && isMyTurn && snapshot.currentPhase === 'DiscardPending');
+
+  // Điều phối nhạc nền động theo nhịp độ trận đấu (Đấu trí 126 BPM / Kịch tính 138 BPM / Thử Thách 20s)
+  useEffect(() => {
+    if (!snapshot) return;
+    if (snapshot.status === 'Finished') {
+      audioService.setBgmScene('menu');
+      return;
+    }
+    if (snapshot.activeChallenge) {
+      audioService.setBgmScene('challenge');
+      return;
+    }
+    const lowLp = snapshot.viewer.lifePoints <= 1500 || snapshot.opponent.lifePoints <= 1500;
+    const urgentTurn = isMyTurn && turnSec > 0 && turnSec <= 10;
+    audioService.setBgmScene(lowLp || urgentTurn ? 'climax' : 'battle');
+  }, [
+    snapshot?.status,
+    snapshot?.activeChallenge?.challengeInstanceId,
+    snapshot?.viewer.lifePoints,
+    snapshot?.opponent.lifePoints,
+    isMyTurn,
+    turnSec,
+  ]);
 
   const selectedHandCard = useMemo(
     () => snapshot?.viewer.hand.find((c) => c.instanceId === selectedHandId) || null,
@@ -1759,7 +1784,7 @@ export function MatchArenaPage() {
               </div>
             </div>
             <div className="hand-caption">
-              TAY BÀI ({snapshot.viewer.handCount}/{snapshot.handLimit || 6}) · THỬ THÁCH CÒN{' '}
+              TAY BÀI ({snapshot.viewer.handCount}/{snapshot.handLimit || 5}) · THỬ THÁCH CÒN{' '}
               {snapshot.viewer.challengesRemaining}/{snapshot.viewer.maxChallengesPerMatch} LẦN
             </div>
           </div>

@@ -13,16 +13,69 @@
   --bg-panel-soft: rgba(17, 41, 78, 0.9);
   --bg-panel-elevated: rgba(23, 52, 96, 0.94);
 
-  /* Khung kem Hiệu ứng (Figma 14:48 — độ tương phản cao, dễ đọc) */
-  --card-ivory-bg: #f5f4ea;
-  --card-ivory-heading: #2c4c6b;
-  --card-ivory-body: #102438;
-  --card-ivory-subhead: #4d6780;
+  /* Khung kem Hiệu ứng & Hệ màu Thẻ bài V3 (Figma MIND DUEL · V3 IDENTITY SYSTEM) */
+  --card-ivory-bg: #fffcf6;
+  --card-ivory-border: #dadfd3;
+  --card-ivory-heading: #21534b;
+  --card-ivory-body: #243630;
+  --card-ivory-subhead: #4d6259;
   --card-ivory-note: #385168;
   --card-title-light: #f6faff;
+  --card-title-ink: #192d29;
+  --card-formula-bg: #fffcf1;
+  --card-formula-ink: #253d35;
+  --card-tier-ink: #263d35;
+  --card-atk-ink: #a23c18;
+  --card-def-ink: #00635a;
+  --card-footer-muted: #4d6259;
   --card-meta-muted: #b6d0ea;
 
-  /* 6 Màu loại thẻ chuẩn */
+  /* 6 Màu viền ngoài & thanh chỉ số theo họ thẻ (Figma 271:41–58) */
+  --card-family-element: #64aee8;
+  --card-family-compound: #9b87e8;
+  --card-family-spell: #65b989;
+  --card-family-trap: #f07897;
+  --card-family-balance: #3fc0b5;
+  --card-family-challenge: #e6b454;
+
+  /* Nền giấy kem sáng của từng họ thẻ (Figma 224:2, 224:22, 224:229, 14:528, 14:628, 14:708) */
+  --card-shell-element: #f6f6ea;
+  --card-shell-compound: #fcf4e6;
+  --card-shell-spell: #f8f4ec;
+  --card-shell-trap: #fbf3eb;
+  --card-shell-balance: #fdf5e6;
+  --card-shell-challenge: #fdf2e9;
+
+  /* Viền ô công thức hóa học theo từng họ thẻ */
+  --card-formula-border-element: #8da6b6;
+  --card-formula-border-compound: #a098c0;
+  --card-formula-border-spell: #8da6b6;
+  --card-formula-border-trap: #a39dae;
+  --card-formula-border-balance: #aeae91;
+  --card-formula-border-challenge: #b5a998;
+
+  /* Màu chữ nhấn thanh phân loại / tiêu đề hiệu ứng / mã thẻ theo từng họ thẻ */
+  --card-ink-element: #21534b;
+  --card-ink-compound: #3a4b3d;
+  --card-ink-spell: #274b55;
+  --card-ink-trap: #364550;
+  --card-ink-balance: #3d503c;
+  --card-ink-challenge: #3c4347;
+
+  /* 6 Màu dải nhấn phân nhóm Hợp chất (Figma 271:61–78) */
+  --card-subtype-oxide: #55b6cf;
+  --card-subtype-acid: #e77b82;
+  --card-subtype-base: #53b39b;
+  --card-subtype-salt: #a98ce9;
+  --card-subtype-organic: #e3a34f;
+  --card-subtype-inorganic: #8b9cb2;
+
+  /* 3 Huy hiệu cấp đồ họa I–III (Figma 271:81–92) */
+  --card-tier-bronze: #c18a54;
+  --card-tier-silver: #dce6f1;
+  --card-tier-gold: #f4c95d;
+
+  /* 6 Màu nhấn trên nền UI phòng thí nghiệm tối */
   --cat-element: #52d1ff;
   --cat-compound: #c49aff;
   --cat-spell: #68f5ab;
@@ -31,20 +84,20 @@
   --cat-challenge: #ffe070;
 
   /* Màu phân loại chất hóa học chi tiết (V3 Identity System) */
-  --chem-oxide-acid: #fb923c;
-  --chem-oxide-base: #38bdf8;
-  --chem-oxide-amphoteric: #a78bfa;
-  --chem-oxide-neutral: #94a3b8;
-  --chem-acid: #f43f5e;
-  --chem-base: #3b82f6;
-  --chem-salt: #2dd4bf;
-  --chem-organic: #4ade80;
-  --chem-inorganic: #e879f9;
+  --chem-oxide-acid: #55b6cf;
+  --chem-oxide-base: #53b39b;
+  --chem-oxide-amphoteric: #55b6cf;
+  --chem-oxide-neutral: #55b6cf;
+  --chem-acid: #e77b82;
+  --chem-base: #53b39b;
+  --chem-salt: #a98ce9;
+  --chem-organic: #e3a34f;
+  --chem-inorganic: #8b9cb2;
 
-  /* 3 Cấp viền đồ họa chuẩn (chỉ phân biệt hình thức, KHÔNG cộng chỉ số) */
-  --tier-bronze: #e2a472;
-  --tier-silver: #d6ecff;
-  --tier-gold: #ffe591;
+  /* 3 Cấp viền đồ họa chuẩn trên nền tối */
+  --tier-bronze: #c18a54;
+  --tier-silver: #dce6f1;
+  --tier-gold: #f4c95d;
 
   /* HUD, LP & Sân đấu */
   --lp-opp-track: #101b3d;

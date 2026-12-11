@@ -29,20 +29,20 @@ Mỗi phía bàn đấu gồm:
 ## 4. Khởi đầu trận đấu & Cấu hình thời gian
 - Mỗi người chơi rút **5 lá** đầu trận.
 - Người đi trước ở **Lượt 1** **không được tấn công**.
-- **Sau mỗi lượt đánh (khi bấm Kết lượt hoặc hết giờ lượt):** người chơi vừa kết thúc lượt được **phát ngay thêm 1 thẻ bài** (thay cho rút ở đầu lượt sau).
+- **Rút bù tức thì luôn đủ 5 lá trên tay:** Ngay sau mỗi lần đặt bài Nguyên tố, kích hoạt Bài Phép, úp Bài Bẫy hoặc Tổng hợp Hợp chất (và kiểm tra lại khi Kết lượt), hệ thống lập tức **rút bù từ Main Deck để tay bài luôn đủ đúng 5 lá** (nếu tay bài đã có `≥ 5` lá thì không rút thêm; nếu cạn Main Deck giữa lượt sẽ đánh hết lượt cuối rồi xử `DeckOut` khi kết lượt).
 - **Cấu hình thời gian:**
   - **Đấu nhanh 1v1 Online:** cố định mặc định **60 giây / lượt** để ghép trận công bằng.
   - **Phòng riêng & Luyện AI:** có thể chọn **Tổng thời gian trận** (`Không giới hạn` mặc định, `15 / 20 / 30 phút`) và **Thời gian mỗi lượt** (`30s`, `60s` mặc định, `90s`, hoặc `120s`).
 
-## 5. Giới hạn 6 lá trên tay
-- Tay bài tối đa là **6 lá**.
-- Nếu tay bài vượt quá 6 lá (sau khi nhận bài phát sau lượt trước hoặc nhận lại nguyên liệu từ Điện phân), khi tới lượt của bạn trận đấu chuyển sang pha **`DiscardPending`**:
-  - Mọi hành động khác đều bị khóa cho đến khi người chơi chọn và xác nhận bỏ lá bài thừa vào Mộ.
+## 5. Quy tắc luôn đủ 5 lá & Giới hạn tối đa 5 lá trên tay
+- Tay bài chuẩn và tối đa là **5 lá** — bất kỳ khi nào đánh bài, kích hoạt Phép, úp Bẫy hoặc Tổng hợp làm tay `< 5` lá, hệ thống tự động rút bù tức thì về đúng **5 lá** (trừ khi hết Main Deck).
+- Nếu tay bài tạm thời vượt quá **5 lá** (do hiệu ứng trả lại nguyên liệu như **Điện phân** hoặc rút bài như **NaCl**), trận đấu chuyển sang pha **`DiscardPending`**:
+  - Mọi hành động khác đều bị khóa cho đến khi người chơi chọn và xác nhận bỏ lá bài thừa vào Mộ để quay về tối đa 5 lá.
   - Giao diện gợi ý lá bài cũ nhất trên tay (viền vàng), **không tự động xóa** khi người chơi chưa bấm xác nhận.
   - Chỉ tự động bỏ lá cũ nhất khi hết thời gian lượt để tránh treo trận.
 
 ## 6. Trình tự một lượt đấu
-1. **Bỏ bài thừa** (chỉ kích hoạt nếu tay > 6 lá).
+1. **Bỏ bài thừa** (chỉ kích hoạt nếu hiệu ứng đẩy tay bài `> 5` lá).
 2. **Pha Hành động (Action):**
    - Đặt tối đa **1 lá Nguyên tố** vào 1 trong 5 ô trống (Thế Công đặt ngửa hoặc Thế Thủ đặt úp).
    - Kích hoạt tối đa **1 Bài Phép** hoặc úp **1 Bài Bẫy** vào 1 trong 2 ô Phép/Bẫy.
@@ -50,7 +50,7 @@ Mỗi phía bàn đấu gồm:
    - **Tổng hợp Hợp chất** từ nguyên liệu trên tay/sân.
    - Kích hoạt thẻ **Thử Thách Hóa Học** (tối đa 1 lần/lượt, 5 lần/trận; trả lời trong 20 giây; đúng **+300 LP**, sai/hết giờ 0 LP và không trừ LP).
 3. **Pha Chiến đấu (Battle — từ Lượt 2):** Tấn công tối đa **1 lần / lượt**.
-4. **Kết thúc lượt & Phát thêm 1 thẻ bài** (nhấn 1 lần để kết lượt ngay và nhận ngay +1 thẻ bài từ Main Deck).
+4. **Kết thúc lượt** (nhấn 1 lần để chuyển lượt ngay; hệ thống kiểm tra bảo đảm tay bài luôn đủ **5 lá** và xử `DeckOut` nếu cạn Main Deck).
 
 ## 7. Quy tắc Công – Thủ & Giao chiến
 - **Đặt mới ở Thế Công:** đặt **ngửa** (cả 2 bên nhìn thấy).
@@ -105,7 +105,7 @@ Mỗi phía bàn đấu gồm:
 ## 11. Phím tắt chiến thuật trong trận
 | Phím | Chức năng |
 | --- | --- |
-| `1` – `6` | Chọn nhanh lá bài số 1 đến 6 trên tay |
+| `1` – `5` | Chọn nhanh lá bài số 1 đến 5 trên tay |
 | `S` | Mở khung Tổng hợp Hợp chất |
 | `A` | Chọn Thế Công (khi đang chọn lá trên tay) / Tấn công ngay (1 lần nhấn) |
 | `D` | Chọn Thế Thủ úp (khi đang chọn lá trên tay) / Đổi thế Công ↔ Thủ |

@@ -2,7 +2,7 @@ export function ShortcutHelpModal({ open, onClose }: { open: boolean; onClose: (
   if (!open) return null;
 
   const rows = [
-    { key: '1 – 6', desc: 'Chọn nhanh lá bài số 1 đến số 6 trên tay' },
+    { key: '1 – 5', desc: 'Chọn nhanh lá bài số 1 đến số 5 trên tay' },
     { key: 'A', desc: 'Chuyển thế đặt bài sang Thế Công hoặc Tấn công ngay (1 lần nhấn)' },
     { key: 'D', desc: 'Chuyển thế đặt bài sang Thế Thủ (Úp) hoặc Đổi thế Công ↔ Thủ cho thẻ đang chọn trên sân' },
     { key: 'S', desc: 'Mở khung Tổng hợp Hợp chất' },

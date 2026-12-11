@@ -218,6 +218,51 @@ export function SettingsPauseModal({
           </div>
 
           <div style={{ borderTop: '1px solid rgba(92,212,255,0.2)', paddingTop: 10 }}>
+            <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--card-meta-muted)', marginBottom: 6 }}>
+              NGHE THỬ NHẠC NỀN ĐỘNG (BGM ANIME DUEL)
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  audioService.setBgmScene('menu');
+                  audioService.startBgmOnInteraction();
+                }}
+              >
+                🎵 Sảnh Lab (116 BPM)
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  audioService.setBgmScene('battle');
+                  audioService.startBgmOnInteraction();
+                }}
+              >
+                ⚔️ Đấu Trí (126 BPM)
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  audioService.setBgmScene('climax');
+                  audioService.startBgmOnInteraction();
+                }}
+              >
+                🔥 Kịch tính LP thấp (138 BPM)
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  audioService.setBgmScene('challenge');
+                  audioService.startBgmOnInteraction();
+                }}
+              >
+                ❓ Thử Thách 20s
+              </button>
+            </div>
             <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--card-meta-muted)', marginBottom: 8 }}>
               NGHE THỬ HIỆU ỨNG ÂM THANH (SFX)
             </div>
@@ -228,14 +273,20 @@ export function SettingsPauseModal({
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => audioService.playSfx('cardPlace')}>
                 🃏 Ra bài
               </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => audioService.playCardRefill(2)}>
+                🎴 Rút bù bài
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => audioService.playSfx('trapTrigger')}>
+                ⚡ Bẫy kích hoạt
+              </button>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => audioService.playSfx('synthesize')}>
                 ⚗️ Tổng hợp
               </button>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => audioService.playSfx('unlockCompound')}>
                 ✨ Mở khóa chất
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => audioService.playSfx('shieldProtect')}>
-                🛡️ Bảo vệ
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => audioService.playSfx('acidSizzle')}>
+                🧪 Phản ứng Axit
               </button>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => audioService.playLpDrain(800)}>
                 📉 Trừ LP
@@ -252,7 +303,7 @@ export function SettingsPauseModal({
             Tóm tắt Luật chuẩn (224 thẻ · 100 câu hỏi THCS)
           </div>
           • <strong>Bộ bài thi đấu 40 lá chuẩn:</strong> đúng <strong>32 Nguyên tố + 5 Bài Phép (gồm CB-∞) + 3 Bài Bẫy</strong> (0 Hợp chất trong bộ bài chính).
-          <br />• <strong>Bàn đấu đối xứng:</strong> <strong>5 ô Nguyên tố/Hợp chất + 2 ô Phép/Bẫy</strong>; giới hạn tối đa <strong>6 lá trên tay</strong>.
+          <br />• <strong>Bàn đấu đối xứng &amp; Luôn đủ 5 lá tay:</strong> <strong>5 ô Nguyên tố/Hợp chất + 2 ô Phép/Bẫy</strong>; ngay sau mỗi lần đặt bài, dùng Phép/Bẫy hoặc Tổng hợp, hệ thống tự động <strong>rút bù tức thì để luôn đủ 5 lá trên tay</strong> (tối đa 5 lá).
           <br />• <strong>Tổng hợp chọn nguyên liệu trước:</strong> ghép thành công lần đầu sẽ <strong>mở khóa vĩnh viễn</strong> hợp chất trong Bộ sưu tập (188 chất).
         </div>
       </div>

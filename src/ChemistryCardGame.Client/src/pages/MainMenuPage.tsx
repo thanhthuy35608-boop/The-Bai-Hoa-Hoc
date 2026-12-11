@@ -137,8 +137,8 @@ export function MainMenuPage({ profile }: { profile: PlayerProfileDto }) {
             <div>
               <h2 className="home-modes-heading">CHỌN CHẾ ĐỘ THI ĐẤU</h2>
               <p className="home-modes-sub">
-                Bàn đấu 5 ô Nguyên tố/Hợp chất + 2 ô Phép/Bẫy · Giới hạn 6 lá trên tay · Tùy chọn thời gian trận &amp;
-                lượt.
+                Bàn đấu 5 ô Nguyên tố/Hợp chất + 2 ô Phép/Bẫy · Rút bù tức thì luôn đủ 5 lá trên tay · Tùy chọn thời gian
+                trận &amp; lượt.
               </p>
             </div>
 

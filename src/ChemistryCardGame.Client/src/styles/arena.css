@@ -717,29 +717,30 @@
   color: #ff6b66;
 }
 
-/* Dedicated 5-Use Challenge Card (5:8 matching hand cards) */
+/* Dedicated 5-Use Challenge Card (5:8 matching Figma 224:2 V3 Challenge card) */
 .dedicated-challenge-card {
   width: 82px;
   aspect-ratio: 5 / 8;
-  border-radius: 7px;
-  border: 2px solid #ffe070;
-  background: linear-gradient(180deg, #472b73 0%, #241645 55%, #5c390f 100%);
-  box-shadow: 0 0 14px rgba(255, 224, 112, 0.55);
+  border-radius: 8px;
+  border: 2.5px solid var(--card-family-challenge);
+  background: var(--card-shell-challenge);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 14px rgba(230, 180, 84, 0.5);
   padding: 3px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  align-items: center;
+  align-items: stretch;
+  gap: 2px;
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
-  color: #fff;
+  color: var(--card-title-ink);
   transition: transform 0.14s ease, box-shadow 0.16s ease, opacity 0.16s ease;
 }
 
 .dedicated-challenge-card.ready:hover {
   transform: translateY(-7px) scale(1.04);
-  box-shadow: 0 0 0 2px #fff, 0 0 22px rgba(255, 224, 112, 0.9);
+  box-shadow: 0 0 0 2px #fff, 0 0 22px rgba(230, 180, 84, 0.92);
   z-index: 12;
 }
 
@@ -747,7 +748,7 @@
 .dedicated-challenge-card:disabled {
   opacity: 0.52;
   cursor: not-allowed;
-  border-color: rgba(255, 224, 112, 0.35);
+  border-color: rgba(230, 180, 84, 0.45);
   box-shadow: none;
 }
 
@@ -755,38 +756,43 @@
   position: absolute;
   top: -8px;
   right: -5px;
-  background: linear-gradient(135deg, #d97706, #f59e0b);
-  border: 1.5px solid #fef3c7;
-  color: #fff;
+  background: linear-gradient(135deg, #c68621, #e6b454);
+  border: 1.5px solid #fffcf1;
+  color: #192d29;
   font-family: var(--font-mono);
   font-size: 8.5px;
   font-weight: 900;
   padding: 1px 5px;
   border-radius: 99px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+  z-index: 2;
 }
 
 .dcc-name {
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 900;
-  color: #ffe899;
-  margin-top: 2px;
+  color: var(--card-title-ink);
+  text-align: center;
+  margin-top: 1px;
+  line-height: 1.1;
 }
 
 .dcc-art {
   width: 100%;
   flex: 1;
   min-height: 54px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 224, 112, 0.65);
+  border-radius: 5px;
+  border: 1.5px solid var(--card-family-challenge);
   overflow: hidden;
   position: relative;
-  background: #0e1736;
+  background: #142438;
 }
 
 .dcc-art img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 .dcc-symbol {
@@ -795,19 +801,24 @@
   left: 3px;
   right: 3px;
   text-align: center;
-  font-size: 8px;
+  font-size: 7.5px;
   font-weight: 900;
-  color: #fff;
-  background: rgba(15, 23, 52, 0.88);
+  color: var(--card-formula-ink);
+  background: rgba(255, 252, 241, 0.92);
+  border: 1px solid var(--card-formula-border-challenge);
   border-radius: 3px;
   padding: 1px 2px;
 }
 
 .dcc-stats {
+  background: var(--card-family-challenge);
+  color: var(--card-ink-challenge);
+  border-radius: 4px;
+  padding: 2px 3px;
+  text-align: center;
   font-family: var(--font-mono);
-  font-size: 8px;
-  font-weight: 800;
-  color: #82f5b7;
+  font-size: 7.8px;
+  font-weight: 900;
 }
 
 /* ============================================================================

@@ -33,6 +33,12 @@ function AuthenticatedShell({
   const [showSettings, setShowSettings] = useState(false);
   const isArena = pathname.includes('/tran-dau/') || pathname.startsWith('/match/');
 
+  useEffect(() => {
+    if (!isArena) {
+      audioService.setBgmScene('menu');
+    }
+  }, [isArena]);
+
   return (
     <>
       {!isArena && (
@@ -82,6 +88,18 @@ export default function App() {
     getStoredToken() ? getStoredProfile() : null
   );
   const [checking, setChecking] = useState<boolean>(() => Boolean(getStoredToken()));
+
+  useEffect(() => {
+    const unlockAudio = () => {
+      audioService.startBgmOnInteraction();
+    };
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+  }, []);
 
   useEffect(() => {
     if (!getStoredToken()) {

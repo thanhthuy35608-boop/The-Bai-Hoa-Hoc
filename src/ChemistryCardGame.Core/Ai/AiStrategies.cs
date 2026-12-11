@@ -6,7 +6,7 @@ namespace ChemistryCardGame.Core.Ai;
 /// <summary>
 /// GoF Strategy Pattern (TV2): AI chỉ nhận MatchSnapshotDto công khai dành cho mình
 /// (tuyệt đối KHÔNG đọc bài tay, bài úp đối thủ hay đáp án đúng câu hỏi).
-/// Tuân thủ 100% cùng luật giới hạn tay 6 lá, 5 ô quái, 2 ô Phép/Bẫy và tổng hợp 188 hợp chất.
+/// Tuân thủ 100% cùng luật luôn đủ 5 lá trên tay (tối đa 5 lá), 5 ô quái, 2 ô Phép/Bẫy và tổng hợp 188 hợp chất.
 /// </summary>
 public interface IAiStrategy
 {
@@ -22,7 +22,7 @@ public sealed class EasyAiStrategy : IAiStrategy
 
     public CommandRequestDto DecideNextAction(MatchSnapshotDto view, IRandomProvider random)
     {
-        // 0. Tuân thủ giới hạn 6 lá trên tay (Mục 4.3): chọn bỏ bài thừa khi ở pha DiscardPending
+        // 0. Tuân thủ giới hạn tối đa 5 lá trên tay: chọn bỏ bài thừa khi ở pha DiscardPending
         if (view.CurrentPhase == TurnPhase.DiscardPending && view.Viewer.Hand.Count > view.HandLimit)
         {
             var discardId = view.SuggestedDiscardCardInstanceId ?? view.Viewer.Hand[0].InstanceId;
@@ -69,8 +69,9 @@ public sealed class EasyAiStrategy : IAiStrategy
                 }
             }
 
-            // 3. Tổng hợp hợp chất đơn giản ở mức vừa phải (~35% cơ hội)
-            var synth = view.AvailableSyntheses.FirstOrDefault(s => s.CanSynthesizeNow && !s.IsComplex);
+            // 3. Tổng hợp hợp chất đơn giản ở mức vừa phải (~35% cơ hội, tối đa 1 lần/lượt để tránh rút cạn bài vì rút bù tức thì)
+            var aiSynthsThisTurn = view.RecentLogs.Count(l => l.TurnNumber == view.TurnNumber && l.ActorPlayerId == me.PlayerId && l.ActionType == "Synthesize");
+            var synth = aiSynthsThisTurn < 1 ? view.AvailableSyntheses.FirstOrDefault(s => s.CanSynthesizeNow && !s.IsComplex) : null;
             if (synth is not null && random.NextInt(0, 100) < 35)
             {
                 var cmd = BuildSynthesisCommand(me, synth);
@@ -185,7 +186,7 @@ public sealed class HardAiStrategy : IAiStrategy
 
     public CommandRequestDto DecideNextAction(MatchSnapshotDto view, IRandomProvider random)
     {
-        // 0. Tuân thủ giới hạn 6 lá trên tay: AI Thử thách bỏ lá dư ít giá trị nhất (giữ CB-∞ và nguyên tố chủ lực)
+        // 0. Tuân thủ giới hạn tối đa 5 lá trên tay: AI Thử thách bỏ lá dư ít giá trị nhất (giữ CB-∞ và nguyên tố chủ lực)
         if (view.CurrentPhase == TurnPhase.DiscardPending && view.Viewer.Hand.Count > view.HandLimit)
         {
             var leastUseful = view.Viewer.Hand
@@ -239,14 +240,17 @@ public sealed class HardAiStrategy : IAiStrategy
                     return new CommandRequestDto { CommandType = GameCommandType.ActivateSpell, CardInstanceId = heat.InstanceId };
             }
 
-            // 5. Tổng hợp Hợp chất điểm heuristic cao nhất trên toàn bộ danh mục 188 hợp chất!
-            var bestRecipe = view.AvailableSyntheses
-                .Where(s => s.CanSynthesizeNow)
-                .OrderByDescending(s =>
-                    s.BaseAtk * 1.45 + s.BaseDef * 0.65
-                    + (s.RecipeCardCode == "HC22-027" ? 320 : 0)
-                    + (s.RecipeCardCode == "HC22-031" ? 240 : 0))
-                .FirstOrDefault();
+            // 5. Tổng hợp Hợp chất điểm heuristic cao nhất trên toàn bộ danh mục 188 hợp chất (tối đa 2 lần/lượt do rút bù tức thì)
+            var aiSynthsThisTurn = view.RecentLogs.Count(l => l.TurnNumber == view.TurnNumber && l.ActorPlayerId == me.PlayerId && l.ActionType == "Synthesize");
+            var bestRecipe = aiSynthsThisTurn < 2
+                ? view.AvailableSyntheses
+                    .Where(s => s.CanSynthesizeNow)
+                    .OrderByDescending(s =>
+                        s.BaseAtk * 1.45 + s.BaseDef * 0.65
+                        + (s.RecipeCardCode == "HC22-027" ? 320 : 0)
+                        + (s.RecipeCardCode == "HC22-031" ? 240 : 0))
+                    .FirstOrDefault()
+                : null;
             if (bestRecipe is not null)
             {
                 var synthCmd = EasyAiStrategy.BuildSynthesisCommand(me, bestRecipe);

@@ -2,45 +2,108 @@ import { useState, type CSSProperties } from 'react';
 import type { CardCategory, CardDefinitionDto, CardGraphicTier, CardInstanceViewDto } from '../types/api';
 import { audioService } from '../services/audioService';
 
-export function getCategoryColor(cat: CardCategory): string {
+interface CardFamilyTheme {
+  familyColor: string;
+  shellBg: string;
+  formulaBorder: string;
+  inkAccent: string;
+}
+
+export function getCardFamilyTheme(cat: CardCategory): CardFamilyTheme {
   switch (cat) {
     case 'Element':
-      return 'var(--cat-element)';
+      return {
+        familyColor: 'var(--card-family-element)',
+        shellBg: 'var(--card-shell-element)',
+        formulaBorder: 'var(--card-formula-border-element)',
+        inkAccent: 'var(--card-ink-element)',
+      };
     case 'Compound':
-      return 'var(--cat-compound)';
+      return {
+        familyColor: 'var(--card-family-compound)',
+        shellBg: 'var(--card-shell-compound)',
+        formulaBorder: 'var(--card-formula-border-compound)',
+        inkAccent: 'var(--card-ink-compound)',
+      };
     case 'Spell':
-      return 'var(--cat-spell)';
+      return {
+        familyColor: 'var(--card-family-spell)',
+        shellBg: 'var(--card-shell-spell)',
+        formulaBorder: 'var(--card-formula-border-spell)',
+        inkAccent: 'var(--card-ink-spell)',
+      };
     case 'Trap':
-      return 'var(--cat-trap)';
+      return {
+        familyColor: 'var(--card-family-trap)',
+        shellBg: 'var(--card-shell-trap)',
+        formulaBorder: 'var(--card-formula-border-trap)',
+        inkAccent: 'var(--card-ink-trap)',
+      };
     case 'Balance':
-      return 'var(--cat-balance)';
+      return {
+        familyColor: 'var(--card-family-balance)',
+        shellBg: 'var(--card-shell-balance)',
+        formulaBorder: 'var(--card-formula-border-balance)',
+        inkAccent: 'var(--card-ink-balance)',
+      };
     case 'Challenge':
-      return 'var(--cat-challenge)';
+      return {
+        familyColor: 'var(--card-family-challenge)',
+        shellBg: 'var(--card-shell-challenge)',
+        formulaBorder: 'var(--card-formula-border-challenge)',
+        inkAccent: 'var(--card-ink-challenge)',
+      };
   }
 }
 
+function getCardFamilyLabelVi(cat: CardCategory): string {
+  switch (cat) {
+    case 'Element':
+      return 'NGUYÊN TỐ';
+    case 'Compound':
+      return 'HỢP CHẤT';
+    case 'Spell':
+      return 'PHÉP';
+    case 'Trap':
+      return 'BẪY';
+    case 'Balance':
+      return 'CÂN BẰNG';
+    case 'Challenge':
+      return 'THỬ THÁCH';
+  }
+}
+
+export function getCategoryColor(cat: CardCategory): string {
+  return getCardFamilyTheme(cat).familyColor;
+}
+
+/**
+ * Màu viền ảnh / dải nhấn phân nhóm theo Bộ nhận diện V3 (Figma 271:61–78 & 224:229):
+ * - Hợp chất giữ viền ngoài tím (#9b87e8) và dùng màu phân nhóm cho viền khung minh họa.
+ * - Các họ thẻ khác dùng màu họ thẻ.
+ */
 export function getChemicalClassColor(chemicalClass?: string | null, cat: CardCategory = 'Element'): string {
+  if (cat !== 'Compound') {
+    return getCategoryColor(cat);
+  }
   const cls = (chemicalClass || '').toLowerCase();
-  if (cls.includes('oxit axit')) return 'var(--chem-oxide-acid)';
-  if (cls.includes('oxit bazơ')) return 'var(--chem-oxide-base)';
-  if (cls.includes('oxit lưỡng tính')) return 'var(--chem-oxide-amphoteric)';
-  if (cls.includes('oxit trung tính')) return 'var(--chem-oxide-neutral)';
-  if (cls.includes('axit')) return 'var(--chem-acid)';
-  if (cls.includes('bazơ')) return 'var(--chem-base)';
-  if (cls.includes('muối')) return 'var(--chem-salt)';
-  if (cls.includes('hữu cơ')) return 'var(--chem-organic)';
-  if (cls.includes('vô cơ khác')) return 'var(--chem-inorganic)';
+  if (cls.includes('oxit bazơ') || cls.includes('bazơ')) return 'var(--card-subtype-base)';
+  if (cls.includes('oxit')) return 'var(--card-subtype-oxide)';
+  if (cls.includes('axit')) return 'var(--card-subtype-acid)';
+  if (cls.includes('muối')) return 'var(--card-subtype-salt)';
+  if (cls.includes('hữu cơ')) return 'var(--card-subtype-organic)';
+  if (cls.includes('vô cơ khác')) return 'var(--card-subtype-inorganic)';
   return getCategoryColor(cat);
 }
 
 export function getTierColor(tier: CardGraphicTier): string {
   switch (tier) {
     case 'Bronze':
-      return 'var(--tier-bronze)';
+      return 'var(--card-tier-bronze)';
     case 'Silver':
-      return 'var(--tier-silver)';
+      return 'var(--card-tier-silver)';
     case 'Gold':
-      return 'var(--tier-gold)';
+      return 'var(--card-tier-gold)';
   }
 }
 
@@ -55,27 +118,28 @@ export function getTierRoman(tier: CardGraphicTier): string {
   }
 }
 
-function getHandViaColor(cat: CardCategory, formula: string): string {
-  if (cat === 'Element' && formula === 'O') return '#ffebb4';
-  switch (cat) {
-    case 'Element':
-      return '#e1f5ff';
-    case 'Compound':
-      return '#e7d9ff';
-    case 'Spell':
-      return '#e3f3c4';
-    case 'Trap':
-      return '#ffd9ef';
-    case 'Balance':
-      return '#d8f5c5';
-    case 'Challenge':
-      return '#f4d9ff';
-  }
+function getCardCssVars(
+  category: CardCategory,
+  chemicalClass?: string | null,
+  graphicTier?: CardGraphicTier
+): CSSProperties {
+  const theme = getCardFamilyTheme(category);
+  const artBorder = getChemicalClassColor(chemicalClass, category);
+  return {
+    '--card-family-color': theme.familyColor,
+    '--card-shell-bg': theme.shellBg,
+    '--card-formula-border': theme.formulaBorder,
+    '--card-ink-accent': theme.inkAccent,
+    '--card-art-border': artBorder,
+    '--accent-color': theme.familyColor,
+    '--class-accent': artBorder,
+    ...(graphicTier ? { '--tier-color': getTierColor(graphicTier) } : {}),
+  } as CSSProperties;
 }
 
 /**
  * Hiển thị ảnh minh họa chính thức nếu có; nếu lá đang chờ minh họa (artworkPath rỗng hoặc lỗi tải)
- * sẽ hiển thị biểu tượng hóa học vector sạch sẽ, tuyệt đối không gắn ảnh sai/giả.
+ * sẽ hiển thị biểu tượng hóa học vector sạch sẽ đồng bộ khung V3.
  */
 export function CardArtBox({
   artworkPath,
@@ -94,12 +158,12 @@ export function CardArtBox({
   const hasRealArt = Boolean(artworkPath && artworkPath.trim().length > 0 && !failed);
 
   if (hasRealArt) {
-    return <img src={artworkPath!} alt={name} loading="lazy" onError={() => setFailed(true)} />;
+    return <img src={artworkPath!} alt={name} decoding="async" onError={() => setFailed(true)} />;
   }
 
   return (
     <div className="cc-art-placeholder" title={`${name} (${formula}) — Chờ minh họa chính thức`}>
-      <div className="cc-art-ph-formula" style={{ fontSize: compact ? 13 : 20 }}>
+      <div className="cc-art-ph-formula" style={{ fontSize: compact ? 13 : 22 }}>
         {formula}
       </div>
       {!compact && chemicalClass && <div className="cc-art-ph-class">{chemicalClass}</div>}
@@ -109,9 +173,8 @@ export function CardArtBox({
 }
 
 /**
- * Thẻ chuẩn 5:8 (dùng chung cho Thư viện, Bộ bài, Bộ sưu tập, Modal xem chi tiết).
- * Mặt thẻ gọn gàng: Tên, Ảnh, Công thức, Phân loại chất cụ thể, ATK/DEF, Hiệu ứng, ID/STT.
- * Kiến thức hóa học THCS dài được tách vào CardDetailModal.
+ * Thẻ chuẩn 5:8 theo Figma MIND DUEL · V3 IDENTITY SYSTEM
+ * (dùng chung cho Thư viện, Bộ bài, Bộ sưu tập, Modal xem chi tiết).
  */
 export function ChemCardFull({
   card,
@@ -124,15 +187,17 @@ export function ChemCardFull({
   modalSize?: boolean;
   onClick?: () => void;
 }) {
-  const classColor = getChemicalClassColor(card.chemicalClass, card.category);
-  const style = {
-    '--accent-color': getCategoryColor(card.category),
-    '--class-accent': classColor,
-    '--tier-color': getTierColor(card.graphicTier),
-  } as CSSProperties;
-
+  const style = getCardCssVars(card.category, card.chemicalClass, card.graphicTier);
   const isCombatCard = card.category === 'Element' || card.category === 'Compound';
-  const classBadge = card.chemicalClass || card.categoryLabelVi;
+  const classBadge =
+    card.category === 'Compound'
+      ? (card.chemicalClass || getCardFamilyLabelVi(card.category)).toUpperCase()
+      : getCardFamilyLabelVi(card.category);
+  const classTooltip = card.chemicalClass || card.categoryLabelVi;
+  const deckMeta =
+    card.deckSection === 'ExtraDeck'
+      ? `EXTRA · STT ${String(card.sourceCardId).padStart(3, '0')}`
+      : `MAIN · STT ${String(card.sourceCardId).padStart(3, '0')}`;
 
   return (
     <div
@@ -149,11 +214,15 @@ export function ChemCardFull({
       }}
     >
       <div className="cc-header">
-        <div className="cc-tier-badge" title="Cấp viền đồ họa (không cộng chỉ số)">
+        <div className="cc-tier-badge" title="Cấp huy hiệu đồ họa I–III (không cộng chỉ số)">
           {getTierRoman(card.graphicTier)}
         </div>
-        <div className="cc-title">{card.name}</div>
-        <div className="cc-formula-box">{card.formula}</div>
+        <div className="cc-title" title={card.name}>
+          {card.name}
+        </div>
+        <div className="cc-formula-box" title={card.formula}>
+          {card.formula}
+        </div>
       </div>
 
       <div className="cc-art-frame">
@@ -169,12 +238,21 @@ export function ChemCardFull({
       </div>
 
       <div className="cc-stat-bar">
-        <span className="cc-cat-label" title={classBadge}>
+        <span className="cc-cat-label" title={classTooltip}>
           {classBadge}
         </span>
-        <span className="cc-atkdef">
-          {isCombatCard ? `ATK ${card.baseAtk} · DEF ${card.baseDef}` : card.categoryLabelVi}
-        </span>
+        {isCombatCard ? (
+          <span className="cc-atkdef">
+            <span className="cc-atk">ATK {card.baseAtk}</span>
+            <span className="cc-stat-sep">·</span>
+            <span className="cc-def">DEF {card.baseDef}</span>
+          </span>
+        ) : (
+          <span className="cc-trigger-label">
+            <span>KÍCH HOẠT</span>
+            <span>THEO HIỆU ỨNG</span>
+          </span>
+        )}
       </div>
 
       <div className="cc-ivory-box">
@@ -184,14 +262,14 @@ export function ChemCardFull({
 
       <div className="cc-footer">
         <span className="cc-code">{card.cardCode}</span>
-        <span className="cc-meta">STT {String(card.sourceCardId).padStart(3, '0')}</span>
+        <span className="cc-meta">{deckMeta}</span>
       </div>
     </div>
   );
 }
 
 /**
- * Thẻ Hợp chất chưa mở khóa (tỷ lệ 5:8 đồng bộ) — chỉ hiển thị Mã thẻ + STT, tuyệt đối không lộ tên/công thức/chỉ số.
+ * Thẻ Hợp chất chưa mở khóa (tỷ lệ 5:8 đồng bộ mặt sau Extra Deck V3 — Figma 271:32).
  */
 export function LockedCompoundCard({
   cardCode,
@@ -213,8 +291,8 @@ export function LockedCompoundCard({
           Tổng hợp thành công trong trận đấu để khám phá công thức, chỉ số &amp; kiến thức!
         </div>
       </div>
-      <div className="locked-card-top" style={{ justifyContent: 'center', opacity: 0.75 }}>
-        <span>??? · ATK ??? / DEF ???</span>
+      <div className="locked-card-bottom">
+        <span>EXTRA DECK · ???</span>
       </div>
     </div>
   );
@@ -235,25 +313,23 @@ export function HandMiniCard({
   onClick: () => void;
   onInspect?: () => void;
 }) {
-  const style = {
-    '--accent-color': card.category === 'Element' && card.formula === 'O' ? '#ffb64c' : getCategoryColor(card.category),
-    '--hand-via': getHandViaColor(card.category, card.formula),
-  } as CSSProperties;
+  const style = getCardCssVars(card.category, card.chemicalClass);
+  const isCombatCard = card.category === 'Element' || card.category === 'Compound';
 
-  const statLine =
-    card.category === 'Element' || card.category === 'Compound'
-      ? `A:${card.effectiveAtk} · D:${card.effectiveDef}`
-      : card.category === 'Challenge'
-      ? '20s · +300 LP'
+  const nonCombatLabel =
+    card.category === 'Challenge'
+      ? 'THỬ THÁCH'
       : card.category === 'Balance'
       ? 'CÂN BẰNG'
       : card.category === 'Spell'
       ? 'BÀI PHÉP'
-      : 'BÀI BẪY (ÚP)';
+      : 'BÀI BẪY';
 
   const subLine =
     card.category === 'Balance'
-      ? 'Bù chỉ số nguyên tử'
+      ? 'Bù nguyên tử'
+      : card.category === 'Challenge'
+      ? '20s · +300 LP'
       : card.chemicalClass || card.formula;
 
   return (
@@ -276,7 +352,14 @@ export function HandMiniCard({
       {shortcutIndex !== undefined && shortcutIndex >= 1 && shortcutIndex <= 6 && (
         <span className="hmc-key-badge">{shortcutIndex}</span>
       )}
-      <div className="hmc-name">{card.name}</div>
+
+      <div className="hmc-header">
+        <div className="hmc-name" title={card.name}>
+          {card.name}
+        </div>
+        <span className="hmc-formula-pill">{card.formula}</span>
+      </div>
+
       <div className="hmc-art">
         <CardArtBox
           artworkPath={card.artworkPath}
@@ -285,9 +368,20 @@ export function HandMiniCard({
           chemicalClass={card.chemicalClass}
           compact
         />
-        {card.artworkPath && <span className="hmc-symbol">{card.formula}</span>}
       </div>
-      <div className="hmc-stats">{statLine}</div>
+
+      <div className="hmc-stats">
+        {isCombatCard ? (
+          <>
+            <span className="hmc-atk">A:{card.effectiveAtk}</span>
+            <span className="hmc-sep">·</span>
+            <span className="hmc-def">D:{card.effectiveDef}</span>
+          </>
+        ) : (
+          <span className="hmc-kind">{nonCombatLabel}</span>
+        )}
+      </div>
+
       <div className="hmc-sub">{subLine}</div>
     </div>
   );
@@ -323,12 +417,7 @@ export function FieldMonsterCard({
     );
   }
 
-  const classColor = getChemicalClassColor(card.chemicalClass, card.category);
-  const style = {
-    '--accent-color': getCategoryColor(card.category),
-    '--class-accent': classColor,
-  } as CSSProperties;
-
+  const style = getCardCssVars(card.category, card.chemicalClass);
   const defenseHits = card.defenseHitsTaken ?? 0;
 
   return (
@@ -378,8 +467,8 @@ export function FieldMonsterCard({
       )}
 
       <div className="fc-stats">
-        <span style={{ color: '#ffb8b5' }}>A:{card.effectiveAtk}</span>
-        <span style={{ color: '#a8ecff' }}>D:{card.effectiveDef}</span>
+        <span className="fc-atk">A:{card.effectiveAtk}</span>
+        <span className="fc-def">D:{card.effectiveDef}</span>
       </div>
     </div>
   );

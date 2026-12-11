@@ -7,7 +7,7 @@ public sealed class GameRulesConfig
     public int MaxLp { get; init; } = 5000;
     public int MinLp { get; init; } = 0;
     public int StartingHandSize { get; init; } = 5;
-    public int MaxHandSize { get; init; } = 6;
+    public int MaxHandSize { get; init; } = 5;
     /// <summary>0 = không giới hạn tổng thời gian trận đấu; > 0 = số giây giới hạn trận đấu.</summary>
     public int MaxMatchDurationSeconds { get; init; } = 0;
     public int TurnTimeLimitSeconds { get; init; } = 60;

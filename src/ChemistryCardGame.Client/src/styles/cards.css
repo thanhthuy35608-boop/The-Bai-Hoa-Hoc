@@ -1,5 +1,6 @@
 /* ============================================================================
- * UNIFIED 5:8 CHEM CARD SYSTEM — CATALOG, COLLECTION, HAND, FIELD, COMBAT
+ * UNIFIED 5:8 CHEM CARD SYSTEM — FIGMA MIND DUEL · V3 IDENTITY SYSTEM
+ * CATALOG, COLLECTION, DETAIL MODAL, HAND, FIELD, COMBAT
  * ============================================================================ */
 
 .catalog-grid {
@@ -27,50 +28,48 @@
 }
 
 /* ============================================================================
- * FULL CARD — STRICT 5:8 PROPORTION (NO VERBOSE THCS KNOWLEDGE ON FACE)
+ * FULL CARD — STRICT 5:8 PROPORTION (400×640 FIGMA V3 TRADING CARD SYSTEM)
  * ============================================================================ */
 .chem-card-full {
   aspect-ratio: 5 / 8;
-  background: linear-gradient(180deg, #17325c 0%, #102446 100%);
-  border: 2.5px solid var(--tier-color, var(--tier-bronze));
+  background: var(--card-shell-bg, var(--card-shell-element));
+  border: 3.5px solid var(--card-family-color, var(--card-family-element));
   border-radius: 13px;
-  padding: 8px;
+  padding: 9px 9px 10px;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  box-shadow: 0 6px 18px rgba(0, 10, 28, 0.45), 0 0 14px rgba(82, 209, 255, 0.16);
+  box-shadow: 0 6px 20px rgba(4, 14, 28, 0.42), 0 0 14px rgba(33, 60, 53, 0.22);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
   position: relative;
   overflow: hidden;
-}
-
-.chem-card-full::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3.5px;
-  background: var(--class-accent, var(--accent-color, var(--cat-element)));
+  color: var(--card-title-ink);
 }
 
 .chem-card-full:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), 0 0 20px rgba(82, 209, 255, 0.34);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 10, 24, 0.55), 0 0 0 1.5px rgba(255, 255, 255, 0.35),
+    0 0 22px color-mix(in srgb, var(--card-family-color, #64aee8) 45%, transparent);
 }
 
 .chem-card-full.modal-size {
-  width: 310px;
+  width: 332px;
   max-width: 100%;
-  padding: 12px;
-  gap: 7px;
+  border-width: 4px;
+  border-radius: 14px;
+  padding: 13px 13px 16px;
+  gap: 6px;
   cursor: default;
   flex-shrink: 0;
 }
 
 .chem-card-full.modal-size:hover {
   transform: none;
+  box-shadow: 0 6px 20px rgba(4, 14, 28, 0.42), 0 0 14px rgba(33, 60, 53, 0.22);
 }
 
+/* Header: Circular Tier Emblem (I/II/III) + Dark Title + Ivory Formula Pill */
 .cc-header {
   display: flex;
   align-items: center;
@@ -78,33 +77,41 @@
   min-height: 30px;
 }
 
+.chem-card-full.modal-size .cc-header {
+  gap: 8px;
+  min-height: 40px;
+}
+
 .cc-tier-badge {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--bg-card-badge);
-  border: 2px solid var(--tier-color, var(--tier-bronze));
-  color: var(--tier-color, var(--tier-bronze));
+  background: var(--tier-color, var(--card-tier-bronze));
+  border: 1.5px solid var(--tier-color, var(--card-tier-bronze));
+  color: var(--card-tier-ink);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 11px;
+  font-size: 12.5px;
+  line-height: 1;
   flex-shrink: 0;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
 }
 
 .chem-card-full.modal-size .cc-tier-badge {
-  width: 32px;
-  height: 32px;
-  font-size: 14px;
+  width: 34px;
+  height: 34px;
+  font-size: 17px;
 }
 
 .cc-title {
   flex: 1;
+  min-width: 0;
   font-weight: 800;
   font-size: 12.5px;
-  color: var(--card-title-light);
-  line-height: 1.15;
+  color: var(--card-title-ink);
+  line-height: 1.18;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -113,18 +120,20 @@
 
 .chem-card-full.modal-size .cc-title {
   font-size: 16px;
+  line-height: 1.22;
 }
 
 .cc-formula-box {
-  min-width: 44px;
-  max-width: 78px;
-  padding: 3px 5px;
-  background: var(--bg-card-formula);
-  border: 1px solid var(--class-accent, var(--accent-color, var(--cat-element)));
+  min-width: 34px;
+  max-width: 84px;
+  padding: 3px 6px;
+  background: var(--card-formula-bg);
+  border: 1px solid var(--card-formula-border, #8da6b6);
   border-radius: 6px;
-  color: var(--class-accent, var(--accent-color, var(--cat-element)));
+  color: var(--card-formula-ink);
   font-weight: 800;
-  font-size: 11.5px;
+  font-size: 12px;
+  line-height: 1.2;
   text-align: center;
   flex-shrink: 0;
   overflow: hidden;
@@ -133,21 +142,28 @@
 }
 
 .chem-card-full.modal-size .cc-formula-box {
-  min-width: 60px;
-  max-width: 110px;
-  font-size: 15px;
-  padding: 4px 7px;
+  min-width: 46px;
+  max-width: 120px;
+  font-size: 16px;
+  padding: 4px 9px;
+  border-radius: 7px;
 }
 
+/* Artwork Frame: Figma 368×328 ratio with family / compound-subtype 2.5px border */
 .cc-art-frame {
   width: 100%;
-  aspect-ratio: 6 / 5;
-  border-radius: 7px;
-  border: 1px solid var(--class-accent, var(--accent-color, var(--cat-element)));
+  aspect-ratio: 368 / 328;
+  border-radius: 8px;
+  border: 2px solid var(--card-art-border, var(--card-family-element));
   overflow: hidden;
-  background: #0b1c3b;
+  background: #142438;
   position: relative;
   flex-shrink: 0;
+}
+
+.chem-card-full.modal-size .cc-art-frame {
+  border-width: 2.5px;
+  border-radius: 9px;
 }
 
 .cc-art-frame img {
@@ -165,18 +181,21 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 6px;
+  gap: 4px;
+  padding: 8px;
   text-align: center;
-  background: radial-gradient(circle at 50% 40%, rgba(56, 148, 224, 0.32), rgba(9, 24, 52, 0.96) 76%);
+  background: radial-gradient(
+    circle at 50% 38%,
+    color-mix(in srgb, var(--card-art-border, #64aee8) 26%, #fffcf6) 0%,
+    color-mix(in srgb, var(--card-shell-bg, #f6f6ea) 88%, #d7e2ea) 100%
+  );
 }
 
 .cc-art-ph-formula {
   font-family: var(--font-mono);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
-  color: var(--class-accent, var(--accent-color, #7ee3ff));
-  text-shadow: 0 0 12px rgba(82, 209, 255, 0.55);
+  color: var(--card-title-ink);
   line-height: 1.1;
   max-width: 100%;
   overflow: hidden;
@@ -187,8 +206,9 @@
 .cc-art-ph-class {
   font-size: 9px;
   font-weight: 800;
-  color: #dbeeff;
-  opacity: 0.9;
+  color: var(--card-ink-accent, #21534b);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -198,127 +218,205 @@
 .cc-art-ph-tag {
   font-size: 8px;
   font-weight: 700;
-  color: #ffe28a;
-  background: rgba(8, 22, 46, 0.85);
-  border: 1px solid rgba(255, 226, 138, 0.45);
+  color: var(--card-footer-muted);
+  background: rgba(255, 252, 246, 0.92);
+  border: 1px solid var(--card-ivory-border);
   border-radius: 99px;
-  padding: 1px 6px;
+  padding: 1px 7px;
 }
 
 .cc-qty-pill {
   position: absolute;
   top: 5px;
   right: 5px;
-  background: rgba(7, 24, 54, 0.92);
-  border: 1px solid var(--tier-color, var(--tier-gold));
-  color: var(--tier-gold);
+  background: rgba(25, 45, 41, 0.92);
+  border: 1.5px solid var(--card-tier-gold);
+  color: #fff8dc;
   font-weight: 800;
   font-size: 10.5px;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 99px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
+/* Classification & Stat Bar: Solid Family Fill + Dark Ink + ATK(#a23c18) · DEF(#00635a) */
 .cc-stat-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
-  background: var(--bg-card-statbar);
+  gap: 5px;
+  background: var(--card-family-color, var(--card-family-element));
   border-radius: 6px;
   padding: 4px 7px;
-  border: 1px solid rgba(92, 212, 255, 0.22);
+  min-height: 26px;
+  flex-shrink: 0;
+}
+
+.chem-card-full.modal-size .cc-stat-bar {
+  border-radius: 7px;
+  padding: 6px 10px;
+  min-height: 34px;
 }
 
 .cc-cat-label {
-  color: var(--class-accent, var(--accent-color, var(--cat-element)));
+  color: var(--card-ink-accent, #21534b);
   font-weight: 800;
   font-size: 9.5px;
+  letter-spacing: 0.015em;
   text-transform: uppercase;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.chem-card-full.modal-size .cc-cat-label {
+  font-size: 11.5px;
+}
+
 .cc-atkdef {
-  color: #fff;
-  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-weight: 800;
   font-size: 10.5px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.cc-ivory-box {
-  background: var(--card-ivory-bg);
-  border-radius: 6px;
-  padding: 6px 8px;
+.chem-card-full.modal-size .cc-atkdef {
+  font-size: 13px;
+  gap: 5px;
+}
+
+.cc-atk {
+  color: var(--card-atk-ink);
+}
+
+.cc-stat-sep {
+  color: var(--card-ink-accent, #21534b);
+  opacity: 0.72;
+}
+
+.cc-def {
+  color: var(--card-def-ink);
+}
+
+.cc-trigger-label {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  align-items: flex-end;
+  text-align: right;
+  font-weight: 800;
+  font-size: 7.5px;
+  line-height: 1.15;
+  color: var(--card-ink-accent, #274b55);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.chem-card-full.modal-size .cc-trigger-label {
+  font-size: 9px;
+}
+
+/* Effect Box: Figma 224:16 — Warm Ivory #fffcf6 + Border #dadfd3 */
+.cc-ivory-box {
+  background: var(--card-ivory-bg);
+  border: 1px solid var(--card-ivory-border);
+  border-radius: 7px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
 
+.chem-card-full.modal-size .cc-ivory-box {
+  border-radius: 8px;
+  padding: 9px 11px;
+  gap: 4px;
+}
+
 .cc-ivory-head {
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 800;
-  color: var(--card-ivory-heading);
-  letter-spacing: 0.04em;
+  color: var(--card-ink-accent, #21534b);
+  letter-spacing: 0.035em;
   text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.chem-card-full.modal-size .cc-ivory-head {
+  font-size: 9.5px;
 }
 
 .cc-ivory-effect {
-  font-size: 10.5px;
-  line-height: 1.32;
-  font-weight: 600;
+  font-size: 10px;
+  line-height: 1.3;
+  font-weight: 500;
   color: var(--card-ivory-body);
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .chem-card-full.modal-size .cc-ivory-effect {
-  font-size: 12px;
+  font-size: 12.5px;
+  line-height: 1.38;
   -webkit-line-clamp: 6;
 }
 
+/* Footer: Bold Accent Code + Muted Deck/STT Metadata */
 .cc-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 9.5px;
+  gap: 6px;
+  font-size: 9px;
+  line-height: 1.1;
   padding-top: 1px;
+  flex-shrink: 0;
+}
+
+.chem-card-full.modal-size .cc-footer {
+  font-size: 10.5px;
+  padding-top: 2px;
 }
 
 .cc-code {
-  font-family: var(--font-mono);
   font-weight: 800;
-  color: var(--tier-color, var(--tier-bronze));
+  color: var(--card-ink-accent, #21534b);
+  white-space: nowrap;
 }
 
 .cc-meta {
-  color: var(--card-meta-muted);
-  font-weight: 700;
+  color: var(--card-footer-muted);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ============================================================================
- * LOCKED COMPOUND DISCOVERY CARD (STRICT 5:8 — MASKS ALL SECRET DETAILS)
+ * LOCKED COMPOUND DISCOVERY CARD (STRICT 5:8 — EXTRA DECK V3 BACK #171b39)
  * ============================================================================ */
 .locked-compound-card {
   aspect-ratio: 5 / 8;
   border-radius: 13px;
-  border: 2px dashed rgba(154, 188, 224, 0.45);
-  background: linear-gradient(160deg, #102344 0%, #0a1730 100%);
+  border: 3px dashed #7967b4;
+  background: linear-gradient(165deg, #1d2148 0%, #171b39 58%, #10132b 100%);
   padding: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   text-align: center;
-  color: #a8c4e0;
+  color: #e2ddf7;
   position: relative;
   overflow: hidden;
+  box-shadow: 0 6px 18px rgba(8, 10, 26, 0.45), inset 0 0 18px rgba(155, 135, 232, 0.14);
 }
 
 .locked-card-top {
@@ -326,9 +424,9 @@
   display: flex;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 800;
-  color: #7ea3c8;
+  color: #cabdff;
 }
 
 .locked-card-center {
@@ -342,36 +440,49 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: rgba(196, 154, 255, 0.14);
-  border: 1.5px solid rgba(196, 154, 255, 0.45);
+  background: rgba(155, 135, 232, 0.18);
+  border: 2px solid #9b87e8;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 24px;
+  box-shadow: 0 0 14px rgba(155, 135, 232, 0.35);
 }
 
 .locked-card-label {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
-  color: #d0e2f5;
+  color: #f4f0ff;
+  letter-spacing: 0.02em;
 }
 
 .locked-card-hint {
-  font-size: 10.5px;
+  font-size: 10.2px;
   line-height: 1.4;
-  color: #88a8c9;
+  color: #c9bfe7;
+}
+
+.locked-card-bottom {
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #9f91c8;
+  letter-spacing: 0.05em;
 }
 
 /* ============================================================================
- * HAND MINI-CARD — STRICT 5:8 PROPORTION (80×128px) + KEYCAP BADGE (1-6)
+ * HAND MINI-CARD — STRICT 5:8 PROPORTION (82×131px) — FIGMA V3 MINI SYSTEM
  * ============================================================================ */
 .hand-mini-card {
   width: 82px;
   aspect-ratio: 5 / 8;
-  border-radius: 7px;
-  border: 2px solid var(--accent-color, #6cd8ff);
-  background: linear-gradient(180deg, #fff5d1 0%, var(--hand-via, #e1f5ff) 55%, #d6b278 100%);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.48), 0 0 8px rgba(108, 216, 255, 0.4);
+  border-radius: 8px;
+  border: 2.5px solid var(--card-family-color, var(--card-family-element));
+  background: var(--card-shell-bg, var(--card-shell-element));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5),
+    0 0 8px color-mix(in srgb, var(--card-family-color, #64aee8) 38%, transparent);
   padding: 3px;
   display: flex;
   flex-direction: column;
@@ -382,6 +493,7 @@
   transition: transform 0.14s ease, box-shadow 0.14s ease;
   flex-shrink: 0;
   text-align: center;
+  color: var(--card-title-ink);
 }
 
 .hand-mini-card:hover {
@@ -391,26 +503,26 @@
 
 .hand-mini-card.selected {
   transform: translateY(-10px) scale(1.06);
-  box-shadow: 0 0 0 2.5px #fff, 0 0 20px var(--accent-color, #52d1ff);
+  box-shadow: 0 0 0 2.5px #fff, 0 0 20px var(--card-family-color, #64aee8);
   z-index: 12;
 }
 
 .hand-mini-card.discard-suggested {
-  box-shadow: 0 0 0 2.5px #ffe070, 0 0 18px rgba(255, 224, 112, 0.85);
+  box-shadow: 0 0 0 2.5px #f4c95d, 0 0 18px rgba(244, 201, 93, 0.85);
 }
 
 .hmc-key-badge {
   position: absolute;
-  top: -7px;
-  left: -5px;
-  width: 18px;
-  height: 18px;
+  top: -8px;
+  left: -6px;
+  width: 16px;
+  height: 16px;
   border-radius: 5px;
-  background: #0d234a;
-  border: 1.5px solid #86e2ff;
+  background: #10223a;
+  border: 1.5px solid var(--card-family-color, #64aee8);
   color: #fff;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -419,87 +531,134 @@
   z-index: 3;
 }
 
-.hmc-name {
-  font-size: 9px;
-  font-weight: 800;
-  color: #102438;
-  line-height: 1.08;
-  height: 20px;
+.hmc-header {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-height: 17px;
+  padding: 0 1px 0 10px;
+}
+
+.hmc-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 8.2px;
+  font-weight: 800;
+  color: var(--card-title-ink);
+  line-height: 1.05;
+  text-align: left;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hmc-formula-pill {
+  background: var(--card-formula-bg);
+  border: 1px solid var(--card-formula-border, #8da6b6);
+  border-radius: 3px;
+  padding: 0 3px;
+  font-size: 8px;
+  font-weight: 900;
+  color: var(--card-formula-ink);
+  line-height: 1.3;
+  max-width: 34px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .hmc-art {
   width: 100%;
   flex: 1;
-  min-height: 54px;
-  border: 1px solid #6b5635;
-  border-radius: 3px;
+  min-height: 52px;
+  border: 1.5px solid var(--card-art-border, var(--card-family-element));
+  border-radius: 5px;
   overflow: hidden;
   position: relative;
-  background: #0a1b3b;
+  background: #142438;
 }
 
 .hmc-art img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.hmc-symbol {
-  position: absolute;
-  top: 2px;
-  left: 3px;
-  font-size: 10.5px;
-  font-weight: 900;
-  color: #fff;
-  background: rgba(7, 20, 46, 0.72);
-  padding: 0 4px;
-  border-radius: 3px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  display: block;
 }
 
 .hmc-stats {
-  font-size: 8.2px;
-  font-weight: 800;
-  color: #102438;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: var(--card-family-color, var(--card-family-element));
+  border-radius: 4px;
+  padding: 1.5px 3px;
+  font-size: 8px;
+  font-weight: 900;
   font-family: var(--font-mono);
   white-space: nowrap;
+  line-height: 1.15;
+}
+
+.hmc-atk {
+  color: var(--card-atk-ink);
+}
+
+.hmc-sep {
+  color: var(--card-ink-accent, #21534b);
+  opacity: 0.7;
+}
+
+.hmc-def {
+  color: var(--card-def-ink);
+}
+
+.hmc-kind {
+  color: var(--card-ink-accent, #274b55);
+  font-family: var(--font-sans);
+  font-size: 7.5px;
+  letter-spacing: 0.02em;
 }
 
 .hmc-sub {
-  font-size: 7.8px;
+  font-size: 7.2px;
   font-weight: 700;
-  color: #24394d;
+  color: var(--card-ivory-body);
+  background: var(--card-ivory-bg);
+  border: 1px solid var(--card-ivory-border);
+  border-radius: 3px;
+  padding: 1px 3px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 /* ============================================================================
- * FIELD MONSTER CARD (STRICT 5:8 INSIDE 5-SLOT ARENA ROW)
+ * FIELD MONSTER CARD (STRICT 5:8 INSIDE 5-SLOT ARENA ROW — FIGMA V3 FACE)
  * ============================================================================ */
 .field-card {
   width: 100%;
   height: 100%;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #16325e 0%, #0d2142 100%);
-  border: 2px solid var(--class-accent, var(--accent-color, var(--cat-element)));
+  border-radius: 7px;
+  background: var(--card-shell-bg, var(--card-shell-element));
+  border: 2.5px solid var(--card-family-color, var(--card-family-element));
   padding: 3px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 2px;
   position: relative;
   cursor: pointer;
   overflow: hidden;
+  color: var(--card-title-ink);
+  box-shadow: 0 3px 10px rgba(0, 10, 24, 0.45);
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
 .field-card.defense-pose {
-  border-color: var(--tier-silver);
-  box-shadow: inset 0 0 12px rgba(206, 229, 246, 0.28);
+  box-shadow: 0 0 0 1.5px var(--card-tier-silver), 0 0 12px rgba(100, 174, 232, 0.45);
 }
 
 .field-card.selected {
@@ -512,7 +671,7 @@
 }
 
 .field-card.exhausted {
-  opacity: 0.76;
+  opacity: 0.78;
 }
 
 @keyframes pulseTarget {
@@ -525,85 +684,105 @@
   align-items: center;
   justify-content: space-between;
   gap: 2px;
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 800;
 }
 
 .fc-formula {
-  color: var(--class-accent, var(--accent-color, var(--cat-element)));
-  font-size: 10.5px;
+  background: var(--card-formula-bg);
+  border: 1px solid var(--card-formula-border, #8da6b6);
+  color: var(--card-formula-ink);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .fc-pos-badge {
-  font-size: 8px;
+  font-size: 7.5px;
   padding: 1px 4px;
   border-radius: 3px;
   font-weight: 900;
   flex-shrink: 0;
+  letter-spacing: 0.02em;
 }
 
 .fc-pos-badge.atk {
-  background: rgba(255, 88, 82, 0.26);
-  color: #ffc2bf;
-  border: 1px solid #ff6b66;
+  background: #b8321e;
+  color: #fff6f2;
+  border: 1px solid #8a2212;
 }
 
 .fc-pos-badge.def {
-  background: rgba(82, 209, 255, 0.25);
-  color: #ccf3ff;
-  border: 1px solid var(--cat-element);
+  background: #00635a;
+  color: #ecfffb;
+  border: 1px solid #004740;
 }
 
 .fc-art {
   width: 100%;
   flex: 1;
   min-height: 46px;
-  border-radius: 3px;
+  border-radius: 5px;
   overflow: hidden;
-  border: 1px solid rgba(92, 212, 255, 0.36);
-  margin: 2px 0;
+  border: 1.5px solid var(--card-art-border, var(--card-family-element));
   position: relative;
-  background: #0a1b3b;
+  background: #142438;
 }
 
 .fc-art img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 .fc-stats {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 2px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 800;
-  background: var(--bg-card-statbar);
-  padding: 2px 4px;
+  font-size: 7.8px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  background: var(--card-family-color, var(--card-family-element));
+  padding: 2px 3px;
   border-radius: 4px;
+}
+
+.fc-atk {
+  color: var(--card-atk-ink);
+}
+
+.fc-def {
+  color: var(--card-def-ink);
 }
 
 .fc-mod-dot {
   position: absolute;
-  bottom: 20px;
+  bottom: 22px;
   right: 4px;
-  background: rgba(255, 230, 128, 0.96);
-  color: #102438;
+  background: var(--card-tier-gold);
+  border: 1px solid #8a6212;
+  color: var(--card-title-ink);
   font-size: 8.5px;
   font-weight: 900;
   padding: 0 4px;
   border-radius: 3px;
   z-index: 2;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
-/* Mặt sau bài phòng thủ úp của đối thủ */
+/* Mặt sau bài phòng thủ úp của đối thủ (Figma 271:25 Main Deck cover #10223a / #64aee8) */
 .field-card.face-down-defense {
-  background: linear-gradient(145deg, #103875 0%, #19539e 50%, #0b244e 100%);
-  border: 2px solid #72e6ff;
-  box-shadow: inset 0 0 16px rgba(114, 230, 255, 0.32), 0 0 12px rgba(24, 146, 235, 0.45);
+  background: linear-gradient(155deg, #153052 0%, #10223a 55%, #0a1729 100%);
+  border: 2.5px solid #64aee8;
+  box-shadow: inset 0 0 14px rgba(100, 174, 232, 0.3), 0 0 12px rgba(66, 110, 152, 0.48);
   padding: 4px;
 }
 
@@ -611,8 +790,8 @@
   width: 100%;
   height: 100%;
   border-radius: 4px;
-  border: 1px dashed rgba(162, 236, 255, 0.72);
-  background: radial-gradient(circle at center, rgba(64, 174, 250, 0.28) 0%, rgba(10, 29, 64, 0.85) 75%);
+  border: 1px dashed rgba(134, 198, 237, 0.72);
+  background: radial-gradient(circle at center, rgba(100, 174, 232, 0.24) 0%, rgba(16, 34, 58, 0.9) 76%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -624,9 +803,9 @@
 .fc-facedown-badge {
   font-size: 7.5px;
   font-weight: 800;
-  color: #d6f5ff;
-  background: rgba(11, 47, 94, 0.92);
-  border: 1px solid rgba(114, 230, 255, 0.62);
+  color: #f3f8ff;
+  background: rgba(16, 34, 58, 0.92);
+  border: 1px solid rgba(100, 174, 232, 0.7);
   padding: 1px 5px;
   border-radius: 99px;
 }
@@ -634,28 +813,28 @@
 .fc-facedown-emblem {
   width: 30px;
   height: 30px;
-  filter: drop-shadow(0 0 7px rgba(114, 230, 255, 0.8));
+  filter: drop-shadow(0 0 7px rgba(100, 174, 232, 0.85));
 }
 
 .fc-facedown-q {
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 900;
-  color: #fff;
+  color: #f3f8ff;
   letter-spacing: 0.12em;
 }
 
 .fc-facedown-sub {
   font-size: 7.5px;
   font-weight: 700;
-  color: #b7dcf5;
+  color: #afcce2;
 }
 
 /* Bài phòng thủ úp của chính bạn */
 .field-card.own-facedown {
   border-style: dashed;
-  border-color: #8ee7ff;
-  box-shadow: inset 0 0 14px rgba(114, 230, 255, 0.28);
+  border-color: #64aee8;
+  box-shadow: 0 0 12px rgba(100, 174, 232, 0.38);
 }
 
 .field-card.own-facedown .fc-art img {
@@ -669,15 +848,15 @@
   font-size: 7.5px;
   font-weight: 800;
   color: #effbff;
-  background: rgba(8, 30, 68, 0.9);
-  border: 1px solid rgba(114, 230, 255, 0.72);
+  background: rgba(16, 34, 58, 0.92);
+  border: 1px solid rgba(100, 174, 232, 0.8);
   border-radius: 3px;
   padding: 1px 2px;
 }
 
 .field-card.defense-damaged {
-  border-color: #ffb954;
-  box-shadow: 0 0 12px rgba(255, 185, 84, 0.42), inset 0 0 10px rgba(255, 140, 66, 0.24);
+  border-color: #e6b454;
+  box-shadow: 0 0 12px rgba(230, 180, 84, 0.55), inset 0 0 10px rgba(230, 180, 84, 0.24);
 }
 
 .fc-defense-hit-tag {
@@ -689,7 +868,7 @@
   letter-spacing: 0.02em;
   color: #fff6e0;
   background: rgba(154, 62, 10, 0.92);
-  border: 1px solid rgba(255, 198, 92, 0.85);
+  border: 1px solid rgba(244, 201, 93, 0.88);
   border-radius: 3px;
   padding: 1px 2px;
   line-height: 1.15;

@@ -5,7 +5,7 @@ namespace ChemistryCardGame.Core.Gameplay;
 
 /// <summary>
 /// GoF State Pattern (TV1): quản lý vòng đời pha lượt và Guard chống thao tác sai pha.
-/// Draw → DiscardPending (nếu tay > 6 lá) → Action ↔ ChallengePending → Battle → End / Finished.
+/// Draw → DiscardPending (nếu tay > 5 lá từ hiệu ứng) → Action ↔ ChallengePending → Battle → End / Finished.
 /// </summary>
 public interface ITurnPhaseState
 {
@@ -25,7 +25,7 @@ public abstract class TurnPhaseStateBase : ITurnPhaseState
         {
             var reason = Phase switch
             {
-                TurnPhase.DiscardPending => "Bài trên tay đang vượt quá giới hạn 6 lá — bạn cần chọn và xác nhận bỏ lá bài thừa vào Mộ trước khi thực hiện thao tác khác.",
+                TurnPhase.DiscardPending => "Bài trên tay đang vượt quá giới hạn 5 lá — bạn cần chọn và xác nhận bỏ lá bài thừa vào Mộ trước khi thực hiện thao tác khác.",
                 TurnPhase.ChallengePending => "Đang mở câu hỏi Thử Thách Hóa Học — vui lòng chọn đáp án trước khi thao tác tiếp.",
                 TurnPhase.Battle => "Đang ở pha Chiến đấu — bạn chỉ có thể Tấn công hoặc Kết thúc lượt.",
                 TurnPhase.Finished => "Trận đấu đã kết thúc.",

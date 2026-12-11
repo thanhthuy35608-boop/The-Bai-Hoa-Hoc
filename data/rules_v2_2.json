@@ -4,7 +4,7 @@
   "maxLp": 5000,
   "minLp": 0,
   "startingHandSize": 5,
-  "maxHandSize": 6,
+  "maxHandSize": 5,
   "maxMatchDurationSeconds": 0,
   "turnTimeLimitSeconds": 60,
   "challengeTimeLimitSeconds": 20,

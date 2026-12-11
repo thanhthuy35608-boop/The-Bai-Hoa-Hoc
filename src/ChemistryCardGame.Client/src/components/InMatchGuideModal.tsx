@@ -17,7 +17,7 @@ export function InMatchGuideModal({ open, onClose }: { open: boolean; onClose: (
           <div className="lab-panel" style={{ padding: 12 }}>
             <strong style={{ color: 'var(--cat-element)' }}>1. Cấu trúc bộ bài, phát bài &amp; sân đấu:</strong> Bộ bài thi đấu gồm{' '}
             <strong>40 lá chuẩn (32 Nguyên tố + 5 Bài Phép/CB-∞ + 3 Bài Bẫy)</strong>. Mỗi bên khởi đầu <strong>5 lá</strong>,{' '}
-            <strong>sau mỗi lượt đánh được phát ngay thêm 1 thẻ bài</strong> (tay tối đa <strong>6 lá</strong>). Sân đấu gồm{' '}
+            <strong>rút bù tức thì ngay sau mỗi lần đặt bài, dùng Phép/Bẫy hoặc Tổng hợp để luôn có đủ 5 lá trên tay</strong> (tối đa <strong>5 lá</strong>; nếu hiệu ứng làm vượt 5 lá sẽ chọn bỏ bớt). Sân đấu gồm{' '}
             <strong>5 ô Nguyên tố/Hợp chất</strong> và <strong>2 ô Phép/Bẫy</strong>; Đấu nhanh 1v1 cố định <strong>60s/lượt</strong>.
           </div>
 
@@ -47,7 +47,7 @@ export function InMatchGuideModal({ open, onClose }: { open: boolean; onClose: (
           <div className="lab-panel" style={{ padding: 12 }}>
             <strong style={{ color: 'var(--cat-spell)' }}>4. Thử Thách Hóa Học &amp; Phím tắt:</strong> Bấm thẻ{' '}
             <strong>Thử Thách</strong> (5 lần/trận, 100 câu hỏi THCS, 20 giây) — trả lời đúng nhận <strong>+300 LP</strong>.
-            Phím tắt: <kbd>1</kbd>–<kbd>6</kbd> chọn bài, <kbd>S</kbd> Tổng hợp, <kbd>A</kbd> Công, <kbd>D</kbd> Thủ,{' '}
+            Phím tắt: <kbd>1</kbd>–<kbd>5</kbd> chọn bài, <kbd>S</kbd> Tổng hợp, <kbd>A</kbd> Công, <kbd>D</kbd> Thủ,{' '}
             <kbd>E</kbd> Kết lượt, <kbd>I</kbd> Xem chi tiết, <kbd>M</kbd> Tắt/bật tiếng.
           </div>
         </div>

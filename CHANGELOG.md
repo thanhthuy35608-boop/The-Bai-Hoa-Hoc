@@ -1,5 +1,26 @@
 # CHANGELOG — HÓA HỌC CHIẾN THUẬT (MIND DUEL V3)
 
+## [3.1.0] — 2026-12-11
+
+### 1. Cập nhật luật rút bù TỨC THÌ đảm bảo luôn có 5 lá bài trên tay
+- Cập nhật `data/rules_v2_2.json`, `GameRulesConfig`, `Dtos` (`HandLimit = 5`) và `RuleEngine.RefillHandToTarget`: ngay sau mỗi lần đặt Nguyên tố, kích hoạt Phép, úp Bẫy, Tổng hợp Hợp chất (và kiểm tra lại khi kết lượt), hệ thống lập tức rút bù từ `MainDeck` để tay bài **luôn đủ đúng 5 lá** (không rút thừa khi đã đủ 5; hết bài khi kết lượt xử `DeckOut`).
+- Giữ pha `TurnPhase.DiscardPending` cho trường hợp hiệu ứng (`Điện phân`, `NaCl`) đẩy tay bài vượt quá 5 lá: người chơi tự chọn bỏ bài thừa xuống 5 lá (chỉ tự bỏ lá cũ nhất khi hết giờ lượt), đồng thời cân bằng nhịp tổng hợp AI (`EasyAiStrategy`/`HardAiStrategy`) tránh AI đốt cạn bộ bài trong 1 lượt.
+- Đồng bộ toàn bộ giao diện hướng dẫn, phím tắt (`1–5`), tài liệu `GAME_RULES.md`, `README.md` và cập nhật bộ kiểm thử tự động (**56/56 PASS**).
+
+### 3. Nâng cấp Nhạc nền & Hiệu ứng Âm thanh Anime Card Duel V4 (`audioService.ts`)
+- Thiết kế lại hoàn toàn `AudioService` với bộ lập lịch chính xác theo nhịp (Look-ahead Scheduler 25ms) và `DynamicsCompressorNode` trên Master Bus giúp âm thanh dày, trong, không vỡ tiếng.
+- **4 cảnh nhạc nền thích ứng tự động:** Sảnh Lab tươi sáng (`116 BPM`, C Major Royal Road), Đấu trí Anime Card Duel (`126 BPM`, D Minor 8 ô nhịp đủ Trống Kick/Snare/Hi-hat, Bass 8th-octave, Hợp âm, Arpeggio & Lead 2 dao động), Kịch tính khi LP ≤ 1.500 hoặc ≤ 10s lượt (`138 BPM` tăng tốc dồn dập), và Thử Thách 20s (`122 BPM` nhịp quiz sôi nổi).
+- Nâng cấp toàn bộ hiệu ứng SFX đa tầng (ra bài slam, rút bù liên tiếp `playCardRefill`, bẫy kích hoạt brass stab, phản ứng hóa học sủi bọt/tia điện, tổng hợp 3 giai đoạn Maj9, giao chiến slash + đếm LP, mở khóa chất & fanfare thắng/thua), thêm nút nghe thử 4 cảnh BGM + SFX trong `SettingsPauseModal`.
+
+### 2. Nâng cấp giao diện thẻ bài theo Figma MIND DUEL · V3 IDENTITY SYSTEM
+- Cập nhật `tokens.css`, `ChemCard.tsx`, `cards.css` và `arena.css` theo chuẩn hệ thẻ sáng kem V3 trên Figma:
+  - Nền giấy kem sáng theo từng họ thẻ (`#f6f6ea`, `#fcf4e6`, `#f8f4ec`, `#fbf3eb`, `#fdf5e6`, `#fdf2e9`) kết hợp viền ngoài 4px cố định theo 6 họ thẻ (**Nguyên tố `#64aee8`**, **Hợp chất `#9b87e8`**, **Phép `#65b989`**, **Bẫy `#f07897`**, **Cân Bằng `#3fc0b5`**, **Thử Thách `#e6b454`**).
+  - Viền khung minh họa Hợp chất áp dụng 6 màu phân nhóm hóa học (**Oxit `#55b6cf`**, **Axit `#e77b82`**, **Bazơ/Oxit bazơ `#53b39b`**, **Muối `#a98ce9`**, **Hữu cơ `#e3a34f`**, **Vô cơ khác `#8b9cb2`**).
+  - Huy hiệu cấp đồ họa tròn `I / II / III` (**Đồng `#c18a54`**, **Bạc `#dce6f1`**, **Vàng `#f4c95d`**), ô công thức `#fffcf1`, thanh phân loại đặc màu hiển thị `ATK` (`#a23c18`) · `DEF` (`#00635a`) hoặc `KÍCH HOẠT / THEO HIỆU ỨNG`, khung hiệu ứng ngà `#fffcf6` viền `#dadfd3`.
+  - Đồng bộ hoàn toàn giữa `ChemCardFull` (Thư viện / Chi tiết), `HandMiniCard`, `FieldMonsterCard`, `DedicatedChallengeCard` và `LockedCompoundCard` (mặt sau Extra Deck `#171b39`).
+
+---
+
 ## [3.0.0] — 2026-12-05
 
 ### 1. Đồng bộ toàn bộ dữ liệu chính thức từ Excel (224 thẻ & 100 câu hỏi)
