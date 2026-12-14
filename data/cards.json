@@ -1004,7 +1004,7 @@
       "safetyNote": "Kích hoạt tự động ngay khi rút từ bộ bài (ngẫu nhiên 1 trong 100 câu hỏi, không lặp trong cùng trận).",
       "linkedQuestionCode": null,
       "synthesis": null,
-      "artworkPath": "/assets/cards/HC22-037.jpg"
+      "artworkPath": "/assets/cards/MD-PDF-037.jpg"
     },
     {
       "cardCode": "HC22-038",
@@ -3157,7 +3157,7 @@
       "safetyNote": "Thẻ dự phòng mở rộng; photpho trắng rất độc và dễ tự bốc cháy trong không khí, chỉ học qua mô phỏng.",
       "linkedQuestionCode": null,
       "synthesis": null,
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-094.jpg"
     },
     {
       "cardCode": "HC22-095",
@@ -3180,7 +3180,7 @@
       "safetyNote": "Thẻ dự phòng mở rộng; brom lỏng và hơi brom rất độc, gây bỏng nặng, không tự ý tiếp xúc.",
       "linkedQuestionCode": null,
       "synthesis": null,
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-095.jpg"
     },
     {
       "cardCode": "HC22-096",
@@ -3203,7 +3203,7 @@
       "safetyNote": "Thẻ dự phòng mở rộng; khí flo cực độc và phản ứng rất mãnh liệt, chỉ học lí thuyết qua mô hình trò chơi.",
       "linkedQuestionCode": null,
       "synthesis": null,
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-096.jpg"
     },
     {
       "cardCode": "HC22-097",
@@ -3226,7 +3226,7 @@
       "safetyNote": "Thẻ dự phòng mở rộng; hiệu ứng hồi LP mô phỏng ứng dụng sát trùng và bổ sung vi chất iot trong đời sống.",
       "linkedQuestionCode": null,
       "synthesis": null,
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-097.jpg"
     },
     {
       "cardCode": "HC22-098",
@@ -3249,7 +3249,7 @@
       "safetyNote": "Thẻ dự phòng mở rộng; phản ứng K + H₂O tỏa nhiều nhiệt và rất nguy hiểm, tuyệt đối không tự làm thí nghiệm.",
       "linkedQuestionCode": null,
       "synthesis": null,
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-098.jpg"
     },
     {
       "cardCode": "HC22-099",
@@ -3272,7 +3272,7 @@
       "safetyNote": "Thẻ dự phòng mở rộng; chỉ số ATK/DEF là quy ước trò chơi, không biểu thị tính chất vật lí định lượng.",
       "linkedQuestionCode": null,
       "synthesis": null,
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-099.jpg"
     },
     {
       "cardCode": "HC22-100",
@@ -3295,7 +3295,7 @@
       "safetyNote": "Thẻ dự phòng mở rộng; thủy ngân và hơi thủy ngân rất độc, tuyệt đối không tiếp xúc khi vỡ nhiệt kế thủy ngân.",
       "linkedQuestionCode": null,
       "synthesis": null,
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-100.jpg"
     },
     {
       "cardCode": "HC22-101",
@@ -3318,7 +3318,7 @@
       "safetyNote": "Thẻ dự phòng mở rộng; chì và các hợp chất của chì có độc tính cao, cần xử lí an toàn pin/ắc quy chì.",
       "linkedQuestionCode": null,
       "synthesis": null,
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-101.jpg"
     },
     {
       "cardCode": "HC22-102",
@@ -3341,7 +3341,7 @@
       "safetyNote": "Thẻ dự phòng mở rộng; kim loại bari và các muối bari tan đều độc, chỉ học lí thuyết qua mô phỏng.",
       "linkedQuestionCode": null,
       "synthesis": null,
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-102.jpg"
     },
     {
       "cardCode": "HC22-103",
@@ -3378,7 +3378,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-103.jpg"
     },
     {
       "cardCode": "HC22-104",
@@ -3415,7 +3415,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-104.jpg"
     },
     {
       "cardCode": "HC22-105",
@@ -3452,7 +3452,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-105.jpg"
     },
     {
       "cardCode": "HC22-106",
@@ -3489,7 +3489,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-106.jpg"
     },
     {
       "cardCode": "HC22-107",
@@ -3526,7 +3526,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-107.jpg"
     },
     {
       "cardCode": "HC22-108",
@@ -3563,7 +3563,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-108.jpg"
     },
     {
       "cardCode": "HC22-109",
@@ -3600,7 +3600,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-109.jpg"
     },
     {
       "cardCode": "HC22-110",
@@ -3637,7 +3637,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-110.jpg"
     },
     {
       "cardCode": "HC22-111",
@@ -3674,7 +3674,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-111.jpg"
     },
     {
       "cardCode": "HC22-112",
@@ -3711,7 +3711,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-112.jpg"
     },
     {
       "cardCode": "HC22-113",
@@ -3748,7 +3748,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-113.jpg"
     },
     {
       "cardCode": "HC22-114",
@@ -3785,7 +3785,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-114.jpg"
     },
     {
       "cardCode": "HC22-115",
@@ -3822,7 +3822,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-115.jpg"
     },
     {
       "cardCode": "HC22-116",
@@ -3859,7 +3859,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-116.jpg"
     },
     {
       "cardCode": "HC22-117",
@@ -3896,7 +3896,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-117.jpg"
     },
     {
       "cardCode": "HC22-118",
@@ -3933,7 +3933,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-118.jpg"
     },
     {
       "cardCode": "HC22-119",
@@ -3972,7 +3972,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-119.jpg"
     },
     {
       "cardCode": "HC22-120",
@@ -4009,7 +4009,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-120.jpg"
     },
     {
       "cardCode": "HC22-121",
@@ -4046,7 +4046,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-121.jpg"
     },
     {
       "cardCode": "HC22-122",
@@ -4083,7 +4083,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-122.jpg"
     },
     {
       "cardCode": "HC22-123",
@@ -4122,7 +4122,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-123.jpg"
     },
     {
       "cardCode": "HC22-124",
@@ -4161,7 +4161,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-124.jpg"
     },
     {
       "cardCode": "HC22-125",
@@ -4200,7 +4200,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-125.jpg"
     },
     {
       "cardCode": "HC22-126",
@@ -4239,7 +4239,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-126.jpg"
     },
     {
       "cardCode": "HC22-127",
@@ -4278,7 +4278,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-127.jpg"
     },
     {
       "cardCode": "HC22-128",
@@ -4317,7 +4317,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-128.jpg"
     },
     {
       "cardCode": "HC22-129",
@@ -4356,7 +4356,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-129.jpg"
     },
     {
       "cardCode": "HC22-130",
@@ -4395,7 +4395,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-130.jpg"
     },
     {
       "cardCode": "HC22-131",
@@ -4432,7 +4432,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-131.jpg"
     },
     {
       "cardCode": "HC22-132",
@@ -4469,7 +4469,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-132.jpg"
     },
     {
       "cardCode": "HC22-133",
@@ -4506,7 +4506,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-133.jpg"
     },
     {
       "cardCode": "HC22-134",
@@ -4543,7 +4543,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-134.jpg"
     },
     {
       "cardCode": "HC22-135",
@@ -4580,7 +4580,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-135.jpg"
     },
     {
       "cardCode": "HC22-136",
@@ -4617,7 +4617,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-136.jpg"
     },
     {
       "cardCode": "HC22-137",
@@ -4654,7 +4654,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-137.jpg"
     },
     {
       "cardCode": "HC22-138",
@@ -4691,7 +4691,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-138.jpg"
     },
     {
       "cardCode": "HC22-139",
@@ -4728,7 +4728,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-139.jpg"
     },
     {
       "cardCode": "HC22-140",
@@ -4765,7 +4765,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-140.jpg"
     },
     {
       "cardCode": "HC22-141",
@@ -4802,7 +4802,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-141.jpg"
     },
     {
       "cardCode": "HC22-142",
@@ -4839,7 +4839,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-142.jpg"
     },
     {
       "cardCode": "HC22-143",
@@ -4876,7 +4876,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-143.jpg"
     },
     {
       "cardCode": "HC22-144",
@@ -4913,7 +4913,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-144.jpg"
     },
     {
       "cardCode": "HC22-145",
@@ -4950,7 +4950,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-145.jpg"
     },
     {
       "cardCode": "HC22-146",
@@ -4987,7 +4987,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-146.jpg"
     },
     {
       "cardCode": "HC22-147",
@@ -5024,7 +5024,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-147.jpg"
     },
     {
       "cardCode": "HC22-148",
@@ -5061,7 +5061,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-148.jpg"
     },
     {
       "cardCode": "HC22-149",
@@ -5098,7 +5098,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-149.jpg"
     },
     {
       "cardCode": "HC22-150",
@@ -5135,7 +5135,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-150.jpg"
     },
     {
       "cardCode": "HC22-151",
@@ -5172,7 +5172,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-151.jpg"
     },
     {
       "cardCode": "HC22-152",
@@ -5209,7 +5209,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-152.jpg"
     },
     {
       "cardCode": "HC22-153",
@@ -5246,7 +5246,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-153.jpg"
     },
     {
       "cardCode": "HC22-154",
@@ -5283,7 +5283,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-154.jpg"
     },
     {
       "cardCode": "HC22-155",
@@ -5320,7 +5320,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-155.jpg"
     },
     {
       "cardCode": "HC22-156",
@@ -5357,7 +5357,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-156.jpg"
     },
     {
       "cardCode": "HC22-157",
@@ -5394,7 +5394,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-157.jpg"
     },
     {
       "cardCode": "HC22-158",
@@ -5431,7 +5431,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-158.jpg"
     },
     {
       "cardCode": "HC22-159",
@@ -5470,7 +5470,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-159.jpg"
     },
     {
       "cardCode": "HC22-160",
@@ -5509,7 +5509,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-160.jpg"
     },
     {
       "cardCode": "HC22-161",
@@ -5548,7 +5548,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-161.jpg"
     },
     {
       "cardCode": "HC22-162",
@@ -5587,7 +5587,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-162.jpg"
     },
     {
       "cardCode": "HC22-163",
@@ -5626,7 +5626,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-163.jpg"
     },
     {
       "cardCode": "HC22-164",
@@ -5665,7 +5665,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-164.jpg"
     },
     {
       "cardCode": "HC22-165",
@@ -5706,7 +5706,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-165.jpg"
     },
     {
       "cardCode": "HC22-166",
@@ -5747,7 +5747,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-166.jpg"
     },
     {
       "cardCode": "HC22-167",
@@ -5788,7 +5788,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-167.jpg"
     },
     {
       "cardCode": "HC22-168",
@@ -5827,7 +5827,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-168.jpg"
     },
     {
       "cardCode": "HC22-169",
@@ -5866,7 +5866,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-169.jpg"
     },
     {
       "cardCode": "HC22-170",
@@ -5905,7 +5905,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-170.jpg"
     },
     {
       "cardCode": "HC22-171",
@@ -5944,7 +5944,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-171.jpg"
     },
     {
       "cardCode": "HC22-172",
@@ -5983,7 +5983,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-172.jpg"
     },
     {
       "cardCode": "HC22-173",
@@ -6024,7 +6024,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-173.jpg"
     },
     {
       "cardCode": "HC22-174",
@@ -6063,7 +6063,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-174.jpg"
     },
     {
       "cardCode": "HC22-175",
@@ -6104,7 +6104,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-175.jpg"
     },
     {
       "cardCode": "HC22-176",
@@ -6143,7 +6143,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-176.jpg"
     },
     {
       "cardCode": "HC22-177",
@@ -6182,7 +6182,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-177.jpg"
     },
     {
       "cardCode": "HC22-178",
@@ -6221,7 +6221,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-178.jpg"
     },
     {
       "cardCode": "HC22-179",
@@ -6260,7 +6260,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-179.jpg"
     },
     {
       "cardCode": "HC22-180",
@@ -7089,7 +7089,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-200.jpg"
     },
     {
       "cardCode": "HC22-201",
@@ -7126,7 +7126,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-201.jpg"
     },
     {
       "cardCode": "HC22-202",
@@ -7163,7 +7163,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-202.jpg"
     },
     {
       "cardCode": "HC22-203",
@@ -7200,7 +7200,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-203.jpg"
     },
     {
       "cardCode": "HC22-204",
@@ -7237,7 +7237,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-204.jpg"
     },
     {
       "cardCode": "HC22-205",
@@ -7274,7 +7274,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-205.jpg"
     },
     {
       "cardCode": "HC22-206",
@@ -7311,7 +7311,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-206.jpg"
     },
     {
       "cardCode": "HC22-207",
@@ -7348,7 +7348,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-207.jpg"
     },
     {
       "cardCode": "HC22-208",
@@ -7387,7 +7387,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-208.jpg"
     },
     {
       "cardCode": "HC22-209",
@@ -7426,7 +7426,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-209.jpg"
     },
     {
       "cardCode": "HC22-210",
@@ -7465,7 +7465,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-210.jpg"
     },
     {
       "cardCode": "HC22-211",
@@ -7504,7 +7504,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-211.jpg"
     },
     {
       "cardCode": "HC22-212",
@@ -7543,7 +7543,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-212.jpg"
     },
     {
       "cardCode": "HC22-213",
@@ -7582,7 +7582,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-213.jpg"
     },
     {
       "cardCode": "HC22-214",
@@ -7621,7 +7621,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-214.jpg"
     },
     {
       "cardCode": "HC22-215",
@@ -7658,7 +7658,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-215.jpg"
     },
     {
       "cardCode": "HC22-216",
@@ -7695,7 +7695,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-216.jpg"
     },
     {
       "cardCode": "HC22-217",
@@ -7732,7 +7732,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-217.jpg"
     },
     {
       "cardCode": "HC22-218",
@@ -7769,7 +7769,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-218.jpg"
     },
     {
       "cardCode": "HC22-219",
@@ -7806,7 +7806,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-219.jpg"
     },
     {
       "cardCode": "HC22-220",
@@ -7845,7 +7845,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-220.jpg"
     },
     {
       "cardCode": "HC22-221",
@@ -7884,7 +7884,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-221.jpg"
     },
     {
       "cardCode": "HC22-222",
@@ -7923,7 +7923,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-222.jpg"
     },
     {
       "cardCode": "HC22-223",
@@ -7962,7 +7962,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-223.jpg"
     },
     {
       "cardCode": "HC22-224",
@@ -8003,7 +8003,7 @@
         "requiresHeating": false,
         "allowDirectWithoutBalance": false
       },
-      "artworkPath": ""
+      "artworkPath": "/assets/cards/MD-PDF-224.jpg"
     }
   ]
 }

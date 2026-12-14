@@ -96,25 +96,35 @@ export function getChemicalClassColor(chemicalClass?: string | null, cat: CardCa
   return getCategoryColor(cat);
 }
 
-export function getTierColor(tier: CardGraphicTier): string {
+export function getTierColor(tier: CardGraphicTier | string): string {
   switch (tier) {
     case 'Bronze':
+    case 'I':
       return 'var(--card-tier-bronze)';
     case 'Silver':
+    case 'II':
       return 'var(--card-tier-silver)';
     case 'Gold':
+    case 'III':
       return 'var(--card-tier-gold)';
+    default:
+      return 'var(--card-tier-bronze)';
   }
 }
 
-export function getTierRoman(tier: CardGraphicTier): string {
+export function getTierRoman(tier: CardGraphicTier | string): string {
   switch (tier) {
     case 'Bronze':
+    case 'I':
       return 'I';
     case 'Silver':
+    case 'II':
       return 'II';
     case 'Gold':
+    case 'III':
       return 'III';
+    default:
+      return 'I';
   }
 }
 
@@ -158,12 +168,17 @@ export function CardArtBox({
   const hasRealArt = Boolean(artworkPath && artworkPath.trim().length > 0 && !failed);
 
   if (hasRealArt) {
-    return <img src={artworkPath!} alt={name} decoding="async" onError={() => setFailed(true)} />;
+    return <img src={artworkPath!} alt={name} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
   }
 
   return (
-    <div className="cc-art-placeholder" title={`${name} (${formula}) — Chờ minh họa chính thức`}>
-      <div className="cc-art-ph-formula" style={{ fontSize: compact ? 13 : 22 }}>
+    <div className="cc-art-placeholder" title={`${name} (${formula}) — Đang cập nhật minh họa chính thức`}>
+      <svg className="cc-art-ph-orbit" viewBox="0 0 120 120" aria-hidden="true">
+        <ellipse cx="60" cy="60" rx="46" ry="18" fill="none" stroke="currentColor" strokeWidth="1.6" opacity="0.28" transform="rotate(-24 60 60)" />
+        <ellipse cx="60" cy="60" rx="46" ry="18" fill="none" stroke="currentColor" strokeWidth="1.6" opacity="0.28" transform="rotate(24 60 60)" />
+        <ellipse cx="60" cy="60" rx="46" ry="18" fill="none" stroke="currentColor" strokeWidth="1.4" opacity="0.2" transform="rotate(90 60 60)" />
+      </svg>
+      <div className="cc-art-ph-formula" style={{ fontSize: compact ? 12.5 : 22 }}>
         {formula}
       </div>
       {!compact && chemicalClass && <div className="cc-art-ph-class">{chemicalClass}</div>}
@@ -284,8 +299,12 @@ export function LockedCompoundCard({
         <span>{cardCode}</span>
         <span>STT {String(sourceCardId).padStart(3, '0')}</span>
       </div>
-      <div className="locked-card-center">
+      <div className="locked-card-art">
+        <img src="/assets/cards/cover-extra-deck-v3.jpg" alt="Extra Deck V3" loading="lazy" decoding="async" />
+        <div className="locked-card-art-scrim" />
         <div className="locked-padlock">🔒</div>
+      </div>
+      <div className="locked-card-center">
         <div className="locked-card-label">HỢP CHẤT CHƯA MỞ KHÓA</div>
         <div className="locked-card-hint">
           Tổng hợp thành công trong trận đấu để khám phá công thức, chỉ số &amp; kiến thức!
@@ -408,8 +427,9 @@ export function FieldMonsterCard({
         title={targetable ? 'Nhấn để tấn công lá phòng thủ đang úp này!' : 'Lá phòng thủ đang úp (chưa lộ danh tính)'}
       >
         <div className="fc-facedown-frame">
+          <img src="/assets/cards/cover-main-deck-v3.jpg" alt="Mặt sau Main Deck V3" className="fc-facedown-cover" decoding="async" />
+          <div className="fc-facedown-scrim" />
           <span className="fc-facedown-badge">🛡️ THỦ · ÚP</span>
-          <img src="/assets/arena/emblem-atom-deck.svg" alt="Bài úp" className="fc-facedown-emblem" />
           <span className="fc-facedown-q">???</span>
           <span className="fc-facedown-sub">Chưa lật bài</span>
         </div>
