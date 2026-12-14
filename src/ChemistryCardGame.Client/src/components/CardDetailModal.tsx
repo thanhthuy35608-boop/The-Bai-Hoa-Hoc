@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { CardDefinitionDto } from '../types/api';
 import { ChemCardFull } from './ChemCard';
 
@@ -8,6 +9,18 @@ export function CardDetailModal({
   card: CardDefinitionDto | null;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    if (!card) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [card, onClose]);
+
   if (!card) return null;
 
   return (

@@ -1,5 +1,12 @@
 # CHANGELOG — HÓA HỌC CHIẾN THUẬT (MIND DUEL V3)
 
+## [3.1.1] — 2026-12-14
+
+### Cập nhật luật Mức trần tay bài (Max = 6) & Pha Bỏ bài thừa (Discard Phase)
+- Cập nhật `data/rules_v2_2.json`, `GameRulesConfig.MaxHandSize = 6` và `MatchSnapshotDto.HandLimit = 6` trong khi giữ nguyên tay bài khởi đầu và rút bù tức thì về **5 lá** (`StartingHandSize = 5`).
+- Trong ván, tay bài **6 lá** được phép giữ hợp lệ (vd nhận +1 lá từ `NaCl` hoặc `Điện phân`); nếu kỹ năng, hiệu ứng Công – Thủ hoặc phần thưởng đẩy số bài **> 6 lá**, `RuleEngine` lập tức kích hoạt pha **Bỏ bài thừa (`TurnPhase.DiscardPending`)**, khóa mọi thao tác khác và bắt buộc chọn bỏ cho đến khi còn **6 lá** (bảo toàn pha quay về `Action` hoặc `Battle` sau khi bỏ xong; tự bỏ lá cũ nhất về 6 lá nếu hết giờ lượt).
+- Đồng bộ giao diện `MatchArenaPage` (modal pha Bỏ bài thừa, phím tắt `1–6` và `1–9` khi bỏ bài thừa), các modal hướng dẫn, `GAME_RULES.md`, `README.md` và bộ kiểm thử tự động.
+
 ## [3.1.0] — 2026-12-11
 
 ### 1. Cập nhật luật rút bù TỨC THÌ đảm bảo luôn có 5 lá bài trên tay

@@ -6,7 +6,7 @@ namespace ChemistryCardGame.Core.Ai;
 /// <summary>
 /// GoF Strategy Pattern (TV2): AI chỉ nhận MatchSnapshotDto công khai dành cho mình
 /// (tuyệt đối KHÔNG đọc bài tay, bài úp đối thủ hay đáp án đúng câu hỏi).
-/// Tuân thủ 100% cùng luật luôn đủ 5 lá trên tay (tối đa 5 lá), 5 ô quái, 2 ô Phép/Bẫy và tổng hợp 188 hợp chất.
+/// Tuân thủ 100% cùng luật rút bù luôn đủ 5 lá và mức trần tối đa 6 lá trên tay (DiscardPending khi > 6 lá), 5 ô quái, 2 ô Phép/Bẫy và tổng hợp 188 hợp chất.
 /// </summary>
 public interface IAiStrategy
 {
@@ -22,7 +22,7 @@ public sealed class EasyAiStrategy : IAiStrategy
 
     public CommandRequestDto DecideNextAction(MatchSnapshotDto view, IRandomProvider random)
     {
-        // 0. Tuân thủ giới hạn tối đa 5 lá trên tay: chọn bỏ bài thừa khi ở pha DiscardPending
+        // 0. Tuân thủ mức trần tối đa 6 lá trên tay: chọn bỏ bài thừa khi ở pha DiscardPending cho đến khi còn 6 lá
         if (view.CurrentPhase == TurnPhase.DiscardPending && view.Viewer.Hand.Count > view.HandLimit)
         {
             var discardId = view.SuggestedDiscardCardInstanceId ?? view.Viewer.Hand[0].InstanceId;
@@ -186,7 +186,7 @@ public sealed class HardAiStrategy : IAiStrategy
 
     public CommandRequestDto DecideNextAction(MatchSnapshotDto view, IRandomProvider random)
     {
-        // 0. Tuân thủ giới hạn tối đa 5 lá trên tay: AI Thử thách bỏ lá dư ít giá trị nhất (giữ CB-∞ và nguyên tố chủ lực)
+        // 0. Tuân thủ mức trần tối đa 6 lá trên tay: AI Thử thách bỏ lá dư ít giá trị nhất (giữ CB-∞ và nguyên tố chủ lực) cho đến khi còn 6 lá
         if (view.CurrentPhase == TurnPhase.DiscardPending && view.Viewer.Hand.Count > view.HandLimit)
         {
             var leastUseful = view.Viewer.Hand

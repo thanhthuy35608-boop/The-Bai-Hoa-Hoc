@@ -297,18 +297,18 @@
   gap: 4px;
 }
 
-/* 5 Ô Nguyên tố / Hợp chất (mỗi ô chứa thẻ 5:8 cân đối 82×131px) */
+/* 5 Ô Nguyên tố / Hợp chất (mỗi ô chứa thẻ 5:7 cân đối 90×126px) */
 .monster-slots-group {
   display: grid;
-  grid-template-columns: repeat(5, 86px);
+  grid-template-columns: repeat(5, 90px);
   justify-content: center;
   gap: 10px;
 }
 
 .monster-slot {
-  width: 86px;
-  height: 132px;
-  border-radius: 7px;
+  width: 90px;
+  height: 126px;
+  border-radius: 8px;
   background: var(--slot-monster-bg);
   border: 2px solid var(--slot-monster-border);
   box-shadow: 0 0 12px rgba(42, 186, 255, 0.42), inset 0 0 12px rgba(120, 224, 255, 0.14);
@@ -475,9 +475,9 @@
 }
 
 .pile-card-box {
-  width: 78px;
-  aspect-ratio: 5 / 8;
-  border-radius: 6px;
+  width: 80px;
+  aspect-ratio: 5 / 7;
+  border-radius: 7px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -505,8 +505,8 @@
 }
 
 .pile-inner {
-  width: 64px;
-  height: 108px;
+  width: 66px;
+  height: 96px;
   border-radius: 4px;
   border: 1px solid currentColor;
   display: flex;
@@ -717,20 +717,20 @@
   color: #ff6b66;
 }
 
-/* Dedicated 5-Use Challenge Card (5:8 matching Figma 224:2 V3 Challenge card) */
+/* Dedicated 5-Use Challenge Card (5:7 matching clean V3 Challenge card) */
 .dedicated-challenge-card {
-  width: 82px;
-  aspect-ratio: 5 / 8;
+  width: 86px;
+  aspect-ratio: 5 / 7;
   border-radius: 8px;
   border: 2.5px solid var(--card-family-challenge);
   background: var(--card-shell-challenge);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 14px rgba(230, 180, 84, 0.5);
-  padding: 3px;
+  padding: 4px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: stretch;
-  gap: 2px;
+  gap: 3px;
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
@@ -863,8 +863,8 @@
 }
 
 .clash-mini-card {
-  width: 44px;
-  aspect-ratio: 5 / 8;
+  width: 46px;
+  aspect-ratio: 5 / 7;
   border-radius: 5px;
   overflow: hidden;
   border: 1.5px solid #72e6ff;
@@ -1171,7 +1171,7 @@
   .monster-slot {
     width: 100%;
     height: auto;
-    aspect-ratio: 5 / 8;
+    aspect-ratio: 5 / 7;
   }
   .spell-trap-row-wrap {
     flex-direction: column;

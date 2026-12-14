@@ -188,8 +188,8 @@ export function CardArtBox({
 }
 
 /**
- * Thẻ chuẩn 5:8 theo Figma MIND DUEL · V3 IDENTITY SYSTEM
- * (dùng chung cho Thư viện, Bộ bài, Bộ sưu tập, Modal xem chi tiết).
+ * Thẻ chuẩn 5:7 theo Figma MIND DUEL · V3 IDENTITY SYSTEM (gọn sạch, không khung hiệu ứng trên mặt thẻ)
+ * dùng chung cho Thư viện, Bộ bài, Bộ sưu tập, Modal xem chi tiết.
  */
 export function ChemCardFull({
   card,
@@ -209,6 +209,14 @@ export function ChemCardFull({
       ? (card.chemicalClass || getCardFamilyLabelVi(card.category)).toUpperCase()
       : getCardFamilyLabelVi(card.category);
   const classTooltip = card.chemicalClass || card.categoryLabelVi;
+  const nonCombatTag =
+    card.category === 'Spell'
+      ? 'KÍCH HOẠT'
+      : card.category === 'Trap'
+      ? 'ÚP PHẢN CÔNG'
+      : card.category === 'Balance'
+      ? 'BÙ NGUYÊN TỬ'
+      : '20S · +300 LP';
   const deckMeta =
     card.deckSection === 'ExtraDeck'
       ? `EXTRA · STT ${String(card.sourceCardId).padStart(3, '0')}`
@@ -263,16 +271,8 @@ export function ChemCardFull({
             <span className="cc-def">DEF {card.baseDef}</span>
           </span>
         ) : (
-          <span className="cc-trigger-label">
-            <span>KÍCH HOẠT</span>
-            <span>THEO HIỆU ỨNG</span>
-          </span>
+          <span className="cc-trigger-label">{nonCombatTag}</span>
         )}
-      </div>
-
-      <div className="cc-ivory-box">
-        <div className="cc-ivory-head">HIỆU ỨNG TRONG TRẬN</div>
-        <div className="cc-ivory-effect">{card.effectText || 'Lá bài cơ bản không có hiệu ứng đặc biệt.'}</div>
       </div>
 
       <div className="cc-footer">
@@ -344,13 +344,6 @@ export function HandMiniCard({
       ? 'BÀI PHÉP'
       : 'BÀI BẪY';
 
-  const subLine =
-    card.category === 'Balance'
-      ? 'Bù nguyên tử'
-      : card.category === 'Challenge'
-      ? '20s · +300 LP'
-      : card.chemicalClass || card.formula;
-
   return (
     <div
       className={`hand-mini-card ${selected ? 'selected' : ''} ${discardSuggested ? 'discard-suggested' : ''}`}
@@ -400,8 +393,6 @@ export function HandMiniCard({
           <span className="hmc-kind">{nonCombatLabel}</span>
         )}
       </div>
-
-      <div className="hmc-sub">{subLine}</div>
     </div>
   );
 }

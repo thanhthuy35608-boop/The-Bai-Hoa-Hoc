@@ -80,6 +80,7 @@ public sealed class MatchSaveStateDto
     public MatchStatus Status { get; set; }
     public int TurnNumber { get; set; }
     public TurnPhase CurrentPhase { get; set; }
+    public TurnPhase ReturnPhaseAfterDiscard { get; set; } = TurnPhase.Action;
     public Guid ActivePlayerId { get; set; }
     public Guid FirstPlayerId { get; set; }
     public DateTime MatchStartedAtUtc { get; set; }

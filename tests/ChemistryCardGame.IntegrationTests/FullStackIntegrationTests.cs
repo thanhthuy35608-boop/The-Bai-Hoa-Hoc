@@ -191,6 +191,7 @@ public sealed class FullStackIntegrationTests : IClassFixture<ChemistryApiFactor
         Assert.NotNull(statusB.MatchedMatchId);
         var snap = (await clientB.GetFromJsonAsync<MatchSnapshotDto>($"/api/matches/{statusB.MatchedMatchId}", JsonOpts))!;
         Assert.Equal(5, snap.Viewer.HandCount);
+        Assert.Equal(6, snap.HandLimit);
         Assert.Equal(60, snap.TurnTimeLimitSeconds);
         Assert.All(snap.Opponent.Hand, c => Assert.Equal("HIDDEN", c.CardCode));
     }

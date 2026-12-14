@@ -561,7 +561,20 @@ public sealed class MatchOrchestratorService
 
                 if (session.Status == MatchStatus.InProgress && session.Turn.ActivePlayerId == aiPlayerId)
                 {
-                    _ruleEngine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), aiPlayerId), _clock.UtcNow);
+                    var aiPlayer = session.GetPlayer(aiPlayerId);
+                    var strategy = _aiFactory.Resolve(session.Mode);
+                    while (session.Status == MatchStatus.InProgress && aiPlayer.Hand.Count > session.Rules.MaxHandSize)
+                    {
+                        var aiSnap = session.ToSnapshotFor(aiPlayerId, _clock.UtcNow, _ruleEngine.SynthesisResolver, _catalog.Balance.ReconnectGraceSeconds);
+                        var discardDecision = strategy.DecideNextAction(aiSnap, _random);
+                        var discardCardId = discardDecision.CommandType == GameCommandType.DiscardCard && discardDecision.CardInstanceId.HasValue
+                            ? discardDecision.CardInstanceId.Value
+                            : aiPlayer.GetOldestHandCard()?.InstanceId;
+                        if (!discardCardId.HasValue) break;
+                        _ruleEngine.ExecuteCommand(session, new DiscardCardCommand(Guid.NewGuid(), aiPlayerId, discardCardId.Value), _clock.UtcNow);
+                    }
+                    if (session.Status == MatchStatus.InProgress && session.Turn.ActivePlayerId == aiPlayerId)
+                        _ruleEngine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), aiPlayerId), _clock.UtcNow);
                 }
 
                 await PersistResultIfFinishedAsync(session, CancellationToken.None);

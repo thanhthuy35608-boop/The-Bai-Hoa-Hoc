@@ -62,7 +62,7 @@ function formatModeBadge(mode: string): string {
   }
 }
 
-function formatPhaseVi(phase: string): string {
+function formatPhaseVi(phase: string, handLimit = 6): string {
   switch (phase) {
     case 'Draw':
       return 'RÚT BÀI';
@@ -71,7 +71,7 @@ function formatPhaseVi(phase: string): string {
     case 'ChallengePending':
       return 'THỬ THÁCH';
     case 'DiscardPending':
-      return 'BỎ BÀI THỪA (>5 LÁ)';
+      return `BỎ BÀI THỪA (>${handLimit} LÁ)`;
     case 'Battle':
       return 'CHIẾN ĐẤU';
     case 'End':
@@ -918,7 +918,7 @@ export function MatchArenaPage() {
       if (!snapshot || snapshot.status !== 'InProgress') return;
       if (showSynthesis || showSettings || showGuideModal || showShortcutsModal || snapshot.activeChallenge) return;
 
-      if (/^[1-6]$/.test(key)) {
+      if (isDiscardPendingForMe ? /^[1-9]$/.test(key) : /^[1-6]$/.test(key)) {
         const idx = Number(key) - 1;
         const card = snapshot.viewer.hand[idx];
         if (card) {
@@ -937,7 +937,10 @@ export function MatchArenaPage() {
       }
 
       if (key === 'i') {
-        const card = selectedHandCard || selectedFieldCard;
+        const discardCard = isDiscardPendingForMe
+          ? snapshot.viewer.hand.find((c) => c.instanceId === discardPickId) || null
+          : null;
+        const card = discardCard || selectedHandCard || selectedFieldCard;
         if (card) {
           e.preventDefault();
           inspectByCode(card.cardCode);
@@ -1444,7 +1447,7 @@ export function MatchArenaPage() {
         <div className="arena-divider">
           <span className="divider-arrows">❯❯❯</span>
           <span className="divider-title">
-            BÀN ĐẤU 5×2 · PHA {formatPhaseVi(snapshot.currentPhase)}
+            BÀN ĐẤU 5×2 · PHA {formatPhaseVi(snapshot.currentPhase, snapshot.handLimit || 6)}
             {snapshot.status === 'Paused' && ' · ⏸ TẠM DỪNG'}
             {snapshot.viewer.heatingActiveThisTurn && ' · 🔥 ĐUN NÓNG ĐANG BẬT'}
           </span>
@@ -1784,7 +1787,7 @@ export function MatchArenaPage() {
               </div>
             </div>
             <div className="hand-caption">
-              TAY BÀI ({snapshot.viewer.handCount}/{snapshot.handLimit || 5}) · THỬ THÁCH CÒN{' '}
+              TAY BÀI ({snapshot.viewer.handCount}/{snapshot.handLimit || 6}) · THỬ THÁCH CÒN{' '}
               {snapshot.viewer.challengesRemaining}/{snapshot.viewer.maxChallengesPerMatch} LẦN
             </div>
           </div>
@@ -1928,17 +1931,19 @@ export function MatchArenaPage() {
       {/* COMPACT NON-BLOCKING SLIDING COMBAT BAR (5s / TẮT NGAY KHI THAO TÁC) */}
       <CombatClashOverlay clash={activeClash} onClose={() => setActiveClash(null)} />
 
-      {/* 6-CARD HAND LIMIT DISCARD MODAL */}
+      {/* 6-CARD HAND LIMIT DISCARD MODAL (DISCARD PHASE) */}
       {isDiscardPendingForMe && (
         <div className="modal-backdrop">
           <div className="modal-box" style={{ maxWidth: 680, borderColor: '#ffe070' }}>
             <div className="modal-header">
               <div>
                 <h3 className="section-title" style={{ color: '#ffe070' }}>
-                  ✋ VƯỢT GIỚI HẠN {snapshot.handLimit} LÁ TRÊN TAY (CẦN BỎ {snapshot.excessHandCount} LÁ)
+                  ✋ PHA BỎ BÀI THỪA — VƯỢT MỨC TRẦN {snapshot.handLimit} LÁ (CẦN BỎ {snapshot.excessHandCount} LÁ)
                 </h3>
                 <p className="muted-text">
-                  Chọn 1 lá bài trên tay để bỏ vào Mộ. Hệ thống gợi ý lá cũ nhất (viền vàng) — chỉ tự động bỏ khi hết giờ lượt!
+                  Tay bài hiện có <strong>{snapshot.viewer.handCount}/{snapshot.handLimit} lá</strong>. Bắt buộc chọn bỏ
+                  bài vào Mộ cho đến khi còn <strong>{snapshot.handLimit} lá</strong>. Hệ thống gợi ý lá cũ nhất (viền
+                  vàng) — chỉ tự động bỏ khi hết giờ lượt!
                 </p>
               </div>
             </div>
@@ -1948,10 +1953,11 @@ export function MatchArenaPage() {
                 <div key={card.instanceId} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
                   <HandMiniCard
                     card={card}
-                    shortcutIndex={idx < 6 ? idx + 1 : undefined}
+                    shortcutIndex={idx < 9 ? idx + 1 : undefined}
                     selected={discardPickId === card.instanceId}
                     discardSuggested={snapshot.suggestedDiscardCardInstanceId === card.instanceId}
                     onClick={() => setDiscardPickId(card.instanceId)}
+                    onInspect={() => inspectByCode(card.cardCode)}
                   />
                   {snapshot.suggestedDiscardCardInstanceId === card.instanceId && (
                     <span style={{ fontSize: 10, fontWeight: 800, color: '#ffe070' }}>Gợi ý (Cũ nhất)</span>

@@ -195,7 +195,7 @@ public sealed class Tv1GameplayUnitTests
             var wrongKey = session.ActiveChallenge.CorrectDisplayKey == "A" ? "B" : "A";
             engine.ExecuteCommand(session, new AnswerChallengeCommand(Guid.NewGuid(), session.ActiveChallenge.PlayerId, wrongKey), _clock.UtcNow);
         }
-        // Nếu người mới nhận lượt có tay vượt 5 lá -> bỏ bớt để test các cơ chế khác gọn
+        // Nếu người mới nhận lượt có tay vượt mức trần 6 lá -> bỏ bớt để test các cơ chế khác gọn
         while (session.Turn.CurrentState.Phase == TurnPhase.DiscardPending)
         {
             var active = session.GetPlayer(session.Turn.ActivePlayerId);
@@ -712,41 +712,61 @@ public sealed class Tv1GameplayUnitTests
     }
 
     [Fact]
-    public void UT_TV1_20_FiveCardHandLimit_TriggersDiscardPending_BlocksActions_AndAutoDiscardsOldestOnTimeout()
+    public void UT_TV1_20_SixCardHandCap_Allows6Cards_TriggersDiscardPendingAbove6_ForcesDiscardTo6_AndAutoDiscardsOldestOnTimeout()
     {
         var (engine, session, _, p1, p2) = CreateTestMatch();
-        Assert.Equal(5, session.Rules.MaxHandSize);
+        Assert.Equal(5, session.Rules.StartingHandSize);
+        Assert.Equal(6, session.Rules.MaxHandSize);
         Assert.Equal(5, session.Player1.Hand.Count);
 
-        // Hiệu ứng (vd Điện phân / NaCl) khiến tay P1 vượt quá 5 lá (lên 6 lá) -> kích hoạt DiscardPending!
+        // Nhận thêm 1 lá lên đúng 6 lá -> hợp lệ trong mức trần Max = 6, KHÔNG kích hoạt DiscardPending
         GiveHandCard(session, p1, "HC22-001"); // 6 lá
         Assert.Equal(6, session.Player1.Hand.Count);
+        var snapAtSix = session.ToSnapshotFor(p1, _clock.UtcNow, engine.SynthesisResolver);
+        Assert.Equal(TurnPhase.Action, snapAtSix.CurrentPhase);
+        Assert.Equal(6, snapAtSix.HandLimit);
+        Assert.Equal(0, snapAtSix.ExcessHandCount);
+        Assert.Null(snapAtSix.SuggestedDiscardCardInstanceId);
 
-        // Chặn kết thúc lượt hoặc đặt bài khi tay > 5 lá và tự chuyển sang DiscardPending
+        // Nhận thêm 2 lá từ kỹ năng/hiệu ứng/phần thưởng lên 8 lá (> 6 lá) -> kích hoạt DiscardPending!
+        GiveHandCard(session, p1, "HC22-002"); // 7 lá
+        GiveHandCard(session, p1, "HC22-003"); // 8 lá
+        Assert.Equal(8, session.Player1.Hand.Count);
+
+        // Chặn kết thúc lượt hoặc đặt bài khi tay > 6 lá và tự chuyển sang DiscardPending
         Assert.Throws<MatchRuleViolationException>(() =>
             engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p1), _clock.UtcNow));
         Assert.Equal(TurnPhase.DiscardPending, session.Turn.CurrentState.Phase);
 
         var snap = session.ToSnapshotFor(p1, _clock.UtcNow, engine.SynthesisResolver);
-        Assert.Equal(5, snap.HandLimit);
-        Assert.Equal(1, snap.ExcessHandCount);
+        Assert.Equal(6, snap.HandLimit);
+        Assert.Equal(2, snap.ExcessHandCount);
         Assert.Equal(session.Player1.Hand[0].InstanceId, snap.SuggestedDiscardCardInstanceId);
 
-        // Bỏ đúng 1 lá -> quay về Action phase và tay đúng 5 lá
-        var discarded = session.Player1.Hand[0];
-        engine.ExecuteCommand(session, new DiscardCardCommand(Guid.NewGuid(), p1, discarded.InstanceId), _clock.UtcNow);
-        Assert.Equal(5, session.Player1.Hand.Count);
-        Assert.Equal(TurnPhase.Action, session.Turn.CurrentState.Phase);
-        Assert.Contains(discarded, session.Player1.Graveyard);
+        // Bỏ lá thứ 1 (8 -> 7): vẫn > 6 nên tiếp tục khóa ở pha DiscardPending
+        var firstDiscard = session.Player1.Hand[0];
+        engine.ExecuteCommand(session, new DiscardCardCommand(Guid.NewGuid(), p1, firstDiscard.InstanceId), _clock.UtcNow);
+        Assert.Equal(7, session.Player1.Hand.Count);
+        Assert.Equal(TurnPhase.DiscardPending, session.Turn.CurrentState.Phase);
+        Assert.Contains(firstDiscard, session.Player1.Graveyard);
+        Assert.Throws<MatchRuleViolationException>(() =>
+            engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p1), _clock.UtcNow));
 
-        // Kiểm tra hết giờ lượt khi đang ở DiscardPending (6 lá) -> tự bỏ lá cũ nhất (6->5), không rút thừa, giữ đúng 5 lá & chuyển lượt sạch sẽ
-        GiveHandCard(session, p1, "HC22-002"); // 6 lá
+        // Bỏ lá thứ 2 (7 -> 6): về đúng mức trần 6 lá -> thoát DiscardPending về Action phase
+        var secondDiscard = session.Player1.Hand[0];
+        engine.ExecuteCommand(session, new DiscardCardCommand(Guid.NewGuid(), p1, secondDiscard.InstanceId), _clock.UtcNow);
+        Assert.Equal(6, session.Player1.Hand.Count);
+        Assert.Equal(TurnPhase.Action, session.Turn.CurrentState.Phase);
+        Assert.Contains(secondDiscard, session.Player1.Graveyard);
+
+        // Kiểm tra hết giờ lượt khi đang ở DiscardPending (7 lá) -> tự bỏ lá cũ nhất (7->6), giữ đúng 6 lá & chuyển lượt sạch sẽ
+        GiveHandCard(session, p1, "HC22-004"); // 7 lá
         session.Turn.TransitionTo(TurnPhase.DiscardPending);
         var oldestBeforeTimeout = session.Player1.Hand[0];
         _clock.Advance(TimeSpan.FromSeconds(61));
         Assert.True(engine.ProcessTimeouts(session, _clock.UtcNow));
         Assert.Contains(oldestBeforeTimeout, session.Player1.Graveyard);
-        Assert.Equal(5, session.Player1.Hand.Count);
+        Assert.Equal(6, session.Player1.Hand.Count);
         Assert.Equal(p2, session.Turn.ActivePlayerId);
     }
 
@@ -868,5 +888,82 @@ public sealed class Tv1GameplayUnitTests
         engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p2), _clock.UtcNow);
         Assert.Equal(5, session.Player2.Hand.Count);
         Assert.Equal(p2DeckStart - 3, session.Player2.MainDeck.Count);
+    }
+
+    [Fact]
+    public void UT_TV1_25_SixCardCap_NaClDrawsTo6_ElectrolysisExceeds6TriggersDiscard_AndPreservesBattleReturnPhase()
+    {
+        var (engine, session, _, p1, p2) = CreateTestMatch();
+
+        // 1. Tổng hợp NaCl từ tay (5 lá -> hiến tế 2 lá -> rút bù về 5 -> hiệu ứng NaCl rút +1 = 6 lá) -> hợp lệ dưới mức trần 6 lá!
+        TrimHandTo(session, p1, 3);
+        var na = GiveHandCard(session, p1, "HC22-004");
+        var cl = GiveHandCard(session, p1, "HC22-005");
+        Assert.Equal(5, session.Player1.Hand.Count);
+        engine.ExecuteCommand(session, new SynthesizeCompoundCommand(
+            Guid.NewGuid(), p1, "HC22-027", [na.InstanceId, cl.InstanceId], null, BattlePosition.Attack, 0), _clock.UtcNow);
+        Assert.Equal(6, session.Player1.Hand.Count);
+        Assert.Equal(TurnPhase.Action, session.Turn.CurrentState.Phase);
+
+        // 2. Tổng hợp NaOH (3 nguyên tố Na + O + H trên sân + CB-∞ từ tay) rồi dùng Điện phân khi đang có 5 lá trên tay
+        //    -> Điện phân (-1 lá) trả 3 nguyên liệu (+3 lá) = 7 lá (> 6) -> tự động kích hoạt pha Bỏ bài thừa (DiscardPending)!
+        var fNa = PutOnField(session, p1, "HC22-004", BattlePosition.Attack);
+        var fO = PutOnField(session, p1, "HC22-002", BattlePosition.Attack);
+        var fH = PutOnField(session, p1, "HC22-001", BattlePosition.Attack);
+        TrimHandTo(session, p1, 4);
+        var cb = GiveHandCard(session, p1, "HC22-036");
+        engine.ExecuteCommand(session, new SynthesizeCompoundCommand(
+            Guid.NewGuid(), p1, "HC22-032", [fNa.InstanceId, fO.InstanceId, fH.InstanceId], cb.InstanceId, BattlePosition.Attack, 1), _clock.UtcNow);
+        var naoh = session.Player1.Board.GetOccupiedMonsters().Single(c => c.Definition.SourceCardId == 32);
+
+        TrimHandTo(session, p1, 4);
+        var elec = GiveHandCard(session, p1, "HC22-019"); // 5 lá trên tay
+        engine.ExecuteCommand(session, new ActivateSpellCommand(Guid.NewGuid(), p1, elec.InstanceId, naoh.InstanceId), _clock.UtcNow);
+        Assert.Equal(7, session.Player1.Hand.Count);
+        Assert.Equal(TurnPhase.DiscardPending, session.Turn.CurrentState.Phase);
+        Assert.Equal(1, session.ToSnapshotFor(p1, _clock.UtcNow, engine.SynthesisResolver).ExcessHandCount);
+
+        // Bắt buộc bỏ 1 lá về 6 lá mới được tiếp tục
+        Assert.Throws<MatchRuleViolationException>(() =>
+            engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p1), _clock.UtcNow));
+        engine.ExecuteCommand(session, new DiscardCardCommand(Guid.NewGuid(), p1, session.Player1.Hand[0].InstanceId), _clock.UtcNow);
+        Assert.Equal(6, session.Player1.Hand.Count);
+        Assert.Equal(TurnPhase.Action, session.Turn.CurrentState.Phase);
+
+        // 3. Hiệu ứng Công – Thủ / Chiến đấu trong Battle Phase khiến tay > 6 -> sau khi bỏ về 6 phải quay lại đúng Battle Phase (bảo toàn cả qua Save/Load)
+        var p1Nacl = session.Player1.Board.GetOccupiedMonsters().Single(c => c.Definition.SourceCardId == 27);
+        AdvanceTurnClean(engine, session, p1); // Lượt 2: lượt của P2
+        var p2Fe = PutOnField(session, p2, "HC22-009", BattlePosition.Attack);
+        engine.ExecuteCommand(session, new AttackCommand(Guid.NewGuid(), p2, p2Fe.InstanceId, p1Nacl.InstanceId), _clock.UtcNow);
+        Assert.Equal(TurnPhase.Battle, session.Turn.CurrentState.Phase);
+
+        // Giả lập hiệu ứng Công – Thủ cộng thêm bài cho P2 vượt 6 lá (5 -> 7 lá)
+        GiveHandCard(session, p2, "HC22-001");
+        GiveHandCard(session, p2, "HC22-002");
+        Assert.Equal(7, session.Player2.Hand.Count);
+        session.Turn.TransitionTo(TurnPhase.DiscardPending);
+        Assert.Equal(TurnPhase.Battle, session.Turn.ReturnPhaseAfterDiscard);
+
+        // Kiểm tra lưu & nạp lại trận bảo toàn ReturnPhaseAfterDiscard == Battle
+        var saved = session.ExportSaveState(Guid.NewGuid(), p2, "BattleDiscardSave", _clock.UtcNow);
+        var restored = MatchSession.RestoreFromSaveState(saved, _deck, _rules);
+        Assert.Equal(TurnPhase.DiscardPending, restored.Turn.CurrentState.Phase);
+        Assert.Equal(TurnPhase.Battle, restored.Turn.ReturnPhaseAfterDiscard);
+
+        engine.ExecuteCommand(restored, new DiscardCardCommand(Guid.NewGuid(), p2, restored.Player2.Hand[0].InstanceId), _clock.UtcNow);
+        Assert.Equal(6, restored.Player2.Hand.Count);
+        Assert.Equal(TurnPhase.Battle, restored.Turn.CurrentState.Phase);
+        // Vì đang ở Battle Phase, không cho phép đặt thêm Nguyên tố (HC22-002 vừa thêm đang nằm trong 6 lá trên tay)
+        var elInHand = restored.Player2.Hand.First(c => c.Definition is ElementCard);
+        Assert.Throws<MatchRuleViolationException>(() =>
+            engine.ExecuteCommand(restored, new PlayElementCommand(Guid.NewGuid(), p2, elInHand.InstanceId, BattlePosition.Attack, null), _clock.UtcNow));
+
+        // 4. Nếu P1 nhận thêm bài vượt 6 lá trong lượt của P2 -> ngay khi P2 kết thúc lượt, P1 vào ngay DiscardPending!
+        GiveHandCard(restored, p1, "HC22-001"); // P1 từ 6 -> 7 lá
+        Assert.Equal(7, restored.Player1.Hand.Count);
+        engine.ExecuteCommand(restored, new EndTurnCommand(Guid.NewGuid(), p2), _clock.UtcNow);
+        Assert.Equal(p1, restored.Turn.ActivePlayerId);
+        Assert.Equal(TurnPhase.DiscardPending, restored.Turn.CurrentState.Phase);
+        Assert.Equal(1, restored.ToSnapshotFor(p1, _clock.UtcNow, engine.SynthesisResolver).ExcessHandCount);
     }
 }

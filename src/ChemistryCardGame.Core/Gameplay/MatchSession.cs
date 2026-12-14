@@ -242,6 +242,7 @@ public sealed class MatchSession
             Status = Status,
             TurnNumber = Turn.TurnNumber,
             CurrentPhase = Turn.CurrentState.Phase == TurnPhase.ChallengePending ? TurnPhase.Action : Turn.CurrentState.Phase,
+            ReturnPhaseAfterDiscard = Turn.ReturnPhaseAfterDiscard,
             ActivePlayerId = Turn.ActivePlayerId,
             FirstPlayerId = Turn.FirstPlayerId,
             MatchStartedAtUtc = Turn.MatchStartedAtUtc,
@@ -295,7 +296,8 @@ public sealed class MatchSession
             save.ActivePlayerId == Guid.Empty ? p1.PlayerId : save.ActivePlayerId,
             save.CurrentPhase,
             save.TurnStartedAtUtc == default ? DateTime.UtcNow : save.TurnStartedAtUtc,
-            TimeSpan.FromSeconds(Math.Max(0, save.TotalPausedSeconds)));
+            TimeSpan.FromSeconds(Math.Max(0, save.TotalPausedSeconds)),
+            save.ReturnPhaseAfterDiscard);
 
         if (save.UsedQuestionCodes is not null)
         {

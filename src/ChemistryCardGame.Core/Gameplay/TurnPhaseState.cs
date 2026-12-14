@@ -5,7 +5,7 @@ namespace ChemistryCardGame.Core.Gameplay;
 
 /// <summary>
 /// GoF State Pattern (TV1): quản lý vòng đời pha lượt và Guard chống thao tác sai pha.
-/// Draw → DiscardPending (nếu tay > 5 lá từ hiệu ứng) → Action ↔ ChallengePending → Battle → End / Finished.
+/// Draw → DiscardPending (mức trần Max = 6: nếu tay > 6 lá từ kỹ năng, hiệu ứng Công – Thủ hoặc phần thưởng) → Action ↔ ChallengePending → Battle ↔ DiscardPending → End / Finished.
 /// </summary>
 public interface ITurnPhaseState
 {
@@ -25,7 +25,7 @@ public abstract class TurnPhaseStateBase : ITurnPhaseState
         {
             var reason = Phase switch
             {
-                TurnPhase.DiscardPending => "Bài trên tay đang vượt quá giới hạn 5 lá — bạn cần chọn và xác nhận bỏ lá bài thừa vào Mộ trước khi thực hiện thao tác khác.",
+                TurnPhase.DiscardPending => "Bài trên tay đang vượt quá mức trần 6 lá — bạn cần chọn và xác nhận bỏ lá bài thừa vào Mộ cho đến khi còn 6 lá trước khi thực hiện thao tác khác.",
                 TurnPhase.ChallengePending => "Đang mở câu hỏi Thử Thách Hóa Học — vui lòng chọn đáp án trước khi thao tác tiếp.",
                 TurnPhase.Battle => "Đang ở pha Chiến đấu — bạn chỉ có thể Tấn công hoặc Kết thúc lượt.",
                 TurnPhase.Finished => "Trận đấu đã kết thúc.",
@@ -121,6 +121,7 @@ public sealed class TurnManager
     public Guid ActivePlayerId { get; private set; }
     public Guid FirstPlayerId { get; }
     public ITurnPhaseState CurrentState { get; private set; }
+    public TurnPhase ReturnPhaseAfterDiscard { get; private set; } = TurnPhase.Action;
     public DateTime MatchStartedAtUtc { get; }
     public DateTime TurnStartedAtUtc { get; private set; }
     public TimeSpan TotalPausedDuration { get; private set; }
@@ -138,7 +139,34 @@ public sealed class TurnManager
 
     public void TransitionTo(TurnPhase nextPhase)
     {
+        if (nextPhase == TurnPhase.DiscardPending)
+        {
+            EnterDiscardPending();
+            return;
+        }
+
+        ReturnPhaseAfterDiscard = TurnPhase.Action;
         CurrentState = TurnPhaseStateFactory.Get(nextPhase);
+    }
+
+    public void EnterDiscardPending()
+    {
+        if (CurrentState.Phase == TurnPhase.DiscardPending)
+            return;
+
+        ReturnPhaseAfterDiscard = CurrentState.Phase == TurnPhase.Battle
+            ? TurnPhase.Battle
+            : TurnPhase.Action;
+        CurrentState = TurnPhaseStateFactory.Get(TurnPhase.DiscardPending);
+    }
+
+    public void ExitDiscardPending()
+    {
+        var resumePhase = ReturnPhaseAfterDiscard == TurnPhase.Battle
+            ? TurnPhase.Battle
+            : TurnPhase.Action;
+        ReturnPhaseAfterDiscard = TurnPhase.Action;
+        CurrentState = TurnPhaseStateFactory.Get(resumePhase);
     }
 
     public void AdvanceTurn(Guid nextPlayerId, DateTime utcNow)
@@ -146,6 +174,7 @@ public sealed class TurnManager
         TurnNumber++;
         ActivePlayerId = nextPlayerId;
         TurnStartedAtUtc = utcNow;
+        ReturnPhaseAfterDiscard = TurnPhase.Action;
         CurrentState = TurnPhaseStateFactory.Get(TurnPhase.Action);
     }
 
@@ -200,11 +229,20 @@ public sealed class TurnManager
         return Math.Max(0, remaining);
     }
 
-    public void Restore(int turnNumber, Guid activePlayerId, TurnPhase phase, DateTime turnStartedAtUtc, TimeSpan totalPausedDuration)
+    public void Restore(
+        int turnNumber,
+        Guid activePlayerId,
+        TurnPhase phase,
+        DateTime turnStartedAtUtc,
+        TimeSpan totalPausedDuration,
+        TurnPhase returnPhaseAfterDiscard = TurnPhase.Action)
     {
         TurnNumber = Math.Max(1, turnNumber);
         ActivePlayerId = activePlayerId;
         CurrentState = TurnPhaseStateFactory.Get(phase);
+        ReturnPhaseAfterDiscard = phase == TurnPhase.DiscardPending && returnPhaseAfterDiscard == TurnPhase.Battle
+            ? TurnPhase.Battle
+            : TurnPhase.Action;
         TurnStartedAtUtc = turnStartedAtUtc;
         TotalPausedDuration = totalPausedDuration;
         PausedAtUtc = null;
