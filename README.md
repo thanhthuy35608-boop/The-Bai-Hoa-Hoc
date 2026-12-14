@@ -29,13 +29,13 @@ npm.cmd run build
 cd ..\..
 ```
 
-### Bước 2: Chạy toàn bộ 58 Automated Tests
+### Bước 2: Chạy toàn bộ 59 Automated Tests
 ```powershell
 dotnet test ChemistryCardGame.sln
 ```
 - `ChemistryCardGame.Core.Tests`: **39/39 PASS**
 - `ChemistryCardGame.Application.Tests`: **5/5 PASS**
-- `ChemistryCardGame.IntegrationTests`: **14/14 PASS**
+- `ChemistryCardGame.IntegrationTests`: **15/15 PASS**
 
 ### Bước 3: Khởi chạy máy chủ Web Game
 ```powershell

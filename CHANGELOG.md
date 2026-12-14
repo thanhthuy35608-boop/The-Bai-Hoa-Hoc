@@ -2,6 +2,13 @@
 
 ## [3.1.1] — 2026-12-14
 
+### Cập nhật 3 Bộ bài gợi ý chuẩn luật mới (`data/standard_deck_v2_2.json`)
+- Khảo sát lại toàn bộ **25 nguyên tố** (10 Phi kim + 15 Kim loại) trong sheet `Danh sách thẻ` và thiết kế lại 3 bộ bài chuẩn 40 lá (`32 Nguyên tố + 5 Bài Phép/CB-∞ + 3 Bài Bẫy`), tuân thủ 100% giới hạn cột `Số lượng` trên Excel (không dùng `Sơn bảo vệ` có `Số lượng = 0`):
+  - `StandardDeckV2_2`: **Bộ chuẩn Cân Bằng — Axit, Bazơ, Hữu cơ & Muối (Khuyên dùng)** (`18 PK : 14 KL`, 104 hợp chất, đủ trọn 8 chất Hữu cơ & 7 muối Florua).
+  - `StandardDeck_OxideAssault`: **Bộ chuẩn Oxit — Nhiệt Luyện & Kim Loại Chuyển Tiếp** (`16 PK : 16 KL`, 127 hợp chất, bộ 3 Oxit Sắt, `Cr₂O₃`, `KMnO₄`, `K₂Cr₂O₇`, `FeS/FeS₂`).
+  - `StandardDeck_HalogenPrecious`: **Bộ chuẩn Halogen — Kim Loại Quý & Kết Tủa Nặng** (`17 PK : 15 KL`, 124 hợp chất với 55 hợp chất đơn giản, đủ 4 Halogen `F/Cl/Br/I` và dàn kim loại kháng Axit `Au/Ag/Hg/Pb/Cu`).
+- Gộp cả 3 bộ bài gợi ý **phủ trọn 25/25 nguyên tố (100%)** và **tổng hợp được 188/188 hợp chất (100% Bộ sưu tập)** (tăng từ 18/25 nguyên tố và 128/188 hợp chất trước đó), bổ sung bài kiểm thử `IT_15` xác minh tự động.
+
 ### Cập nhật luật Mức trần tay bài (Max = 6), Phát +1 lá sau mỗi lượt đánh & Pha Bỏ bài thừa
 - Cập nhật `data/rules_v2_2.json`, `GameRulesConfig.MaxHandSize = 6` và `MatchSnapshotDto` (`HandLimit = 6`, `PendingEndTurnAfterDiscard`) trong khi giữ nguyên tay bài khởi đầu và rút bù tức thì về **5 lá** (`StartingHandSize = 5`).
 - **Luật bổ sung phát +1 lá cuối lượt:** Sau mỗi lượt đánh (`EndTurn` / hết giờ lượt), người chơi vừa đánh được phát thêm **+1 lá bài** từ Main Deck (xử `DeckOut` nếu cạn Main Deck). Nếu lá phát thêm làm tay bài **> 6 lá**, hệ thống **kích hoạt ngay pha Bỏ bài thừa (`DiscardPending`) trước khi chuyển lượt** (bắt buộc chọn bỏ vào Mộ hoặc xác nhận lá cũ nhất được hệ thống đề xuất đến khi còn 6 lá rồi tự động hoàn tất chuyển lượt; hết giờ lượt tự bỏ lá cũ nhất về 6 lá mà không phát trùng).

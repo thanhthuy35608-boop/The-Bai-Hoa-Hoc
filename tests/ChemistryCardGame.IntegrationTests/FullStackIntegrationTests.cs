@@ -459,4 +459,57 @@ public sealed class FullStackIntegrationTests : IClassFixture<ChemistryApiFactor
         Assert.Equal(1, profB.RankedWins);
         Assert.Equal(1, profA.RankedLosses);
     }
+
+    [Fact]
+    public async Task IT_15_ThreePresetDecks_RespectRuleAndMaxCopies_AndCoverAll25ElementsAnd188Compounds()
+    {
+        var (client, _) = await RegisterAuthenticatedClientAsync("presets");
+
+        var allCards = (await client.GetFromJsonAsync<List<CardDefinitionDto>>("/api/catalog/cards", JsonOpts))!;
+        var cardByCode = allCards.ToDictionary(c => c.CardCode, StringComparer.OrdinalIgnoreCase);
+        var allElements = allCards.Where(c => c.Category == CardCategory.Element).ToList();
+        var allCompounds = allCards.Where(c => c.Category == CardCategory.Compound).ToList();
+        Assert.Equal(25, allElements.Count);
+        Assert.Equal(188, allCompounds.Count);
+
+        var decks = (await client.GetFromJsonAsync<List<CustomDeckDto>>("/api/decks/mine", JsonOpts))!;
+        var presets = decks.Where(d => d.IsPreset).ToList();
+        Assert.Equal(3, presets.Count);
+
+        var coveredElementSymbols = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var coveredCompoundCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var preset in presets)
+        {
+            Assert.True(preset.Validation.IsValid, string.Join(" | ", preset.Validation.Errors));
+            Assert.Equal(40, preset.Validation.TotalCards);
+            Assert.Equal(32, preset.Validation.ElementCount);
+            Assert.Equal(5, preset.Validation.SpellCount);
+            Assert.Equal(3, preset.Validation.TrapCount);
+            Assert.Equal(0, preset.Validation.InvalidCategoryCount);
+
+            var presetSymbols = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in preset.Entries)
+            {
+                var def = cardByCode[entry.CardCode];
+                Assert.InRange(entry.Quantity, 1, def.MaxCopies);
+                Assert.True(def.StandardQuantity >= entry.Quantity,
+                    $"Preset '{preset.DeckId}' dùng {entry.CardCode} x{entry.Quantity} vượt cột Số lượng ({def.StandardQuantity}) trong Excel.");
+                if (def.Category == CardCategory.Element)
+                {
+                    presetSymbols.Add(def.Formula);
+                    coveredElementSymbols.Add(def.Formula);
+                }
+            }
+
+            foreach (var cp in allCompounds)
+            {
+                if (cp.Synthesis is not null && cp.Synthesis.RequiredElements.All(req => presetSymbols.Contains(req)))
+                    coveredCompoundCodes.Add(cp.CardCode);
+            }
+        }
+
+        Assert.Equal(25, coveredElementSymbols.Count);
+        Assert.Equal(188, coveredCompoundCodes.Count);
+    }
 }
