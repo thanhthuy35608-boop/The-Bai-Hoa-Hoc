@@ -469,6 +469,7 @@ export interface MatchSnapshotDto {
   lastEffectVisual?: EffectVisualDto | null;
   newlyUnlockedCardCodes: string[];
   opponentReconnectRemainingSeconds?: number | null;
+  pendingEndTurnAfterDiscard?: boolean;
 }
 
 export interface CommandRequestDto {

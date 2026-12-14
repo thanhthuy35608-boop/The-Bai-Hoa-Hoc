@@ -1941,9 +1941,20 @@ export function MatchArenaPage() {
                   ✋ PHA BỎ BÀI THỪA — VƯỢT MỨC TRẦN {snapshot.handLimit} LÁ (CẦN BỎ {snapshot.excessHandCount} LÁ)
                 </h3>
                 <p className="muted-text">
-                  Tay bài hiện có <strong>{snapshot.viewer.handCount}/{snapshot.handLimit} lá</strong>. Bắt buộc chọn bỏ
-                  bài vào Mộ cho đến khi còn <strong>{snapshot.handLimit} lá</strong>. Hệ thống gợi ý lá cũ nhất (viền
-                  vàng) — chỉ tự động bỏ khi hết giờ lượt!
+                  {snapshot.pendingEndTurnAfterDiscard ? (
+                    <>
+                      Bạn vừa được phát thêm <strong>+1 lá bài cuối lượt</strong> (tay hiện có{' '}
+                      <strong>{snapshot.viewer.handCount}/{snapshot.handLimit} lá</strong>). Hãy chọn 1 lá bài để bỏ
+                      vào Mộ — hoặc xác nhận <strong>lá cũ nhất do hệ thống đề xuất</strong> (viền vàng) để hoàn tất
+                      chuyển lượt sang đối thủ!
+                    </>
+                  ) : (
+                    <>
+                      Tay bài hiện có <strong>{snapshot.viewer.handCount}/{snapshot.handLimit} lá</strong>. Bắt buộc
+                      chọn bỏ bài vào Mộ — hoặc xác nhận <strong>lá cũ nhất do hệ thống đề xuất</strong> (viền vàng) cho
+                      đến khi còn <strong>{snapshot.handLimit} lá</strong> (chỉ tự động bỏ khi hết giờ lượt)!
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -1960,13 +1971,26 @@ export function MatchArenaPage() {
                     onInspect={() => inspectByCode(card.cardCode)}
                   />
                   {snapshot.suggestedDiscardCardInstanceId === card.instanceId && (
-                    <span style={{ fontSize: 10, fontWeight: 800, color: '#ffe070' }}>Gợi ý (Cũ nhất)</span>
+                    <span style={{ fontSize: 10, fontWeight: 800, color: '#ffe070' }}>Đề xuất (Cũ nhất)</span>
                   )}
                 </div>
               ))}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
+              {snapshot.suggestedDiscardCardInstanceId && discardPickId !== snapshot.suggestedDiscardCardInstanceId && (
+                <button
+                  className="btn btn-ghost"
+                  disabled={busy}
+                  onClick={() => {
+                    if (snapshot.suggestedDiscardCardInstanceId) {
+                      setDiscardPickId(snapshot.suggestedDiscardCardInstanceId);
+                    }
+                  }}
+                >
+                  ⭐ Chọn lá cũ nhất đề xuất
+                </button>
+              )}
               <button
                 className="btn btn-danger"
                 disabled={busy || !discardPickId}
@@ -1976,7 +2000,11 @@ export function MatchArenaPage() {
                   }
                 }}
               >
-                {busy ? 'Đang bỏ bài...' : '🗑️ Xác nhận bỏ lá bài đã chọn (Enter)'}
+                {busy
+                  ? 'Đang bỏ bài...'
+                  : snapshot.pendingEndTurnAfterDiscard && snapshot.excessHandCount === 1
+                  ? '🗑️ Xác nhận bỏ vào Mộ & Chuyển lượt (Enter)'
+                  : '🗑️ Xác nhận bỏ lá bài vào Mộ (Enter)'}
               </button>
             </div>
           </div>

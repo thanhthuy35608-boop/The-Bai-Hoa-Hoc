@@ -149,14 +149,18 @@ public sealed class TurnManager
         CurrentState = TurnPhaseStateFactory.Get(nextPhase);
     }
 
-    public void EnterDiscardPending()
+    public void EnterDiscardPending(TurnPhase? explicitReturnPhase = null)
     {
         if (CurrentState.Phase == TurnPhase.DiscardPending)
+        {
+            if (explicitReturnPhase == TurnPhase.End)
+                ReturnPhaseAfterDiscard = TurnPhase.End;
             return;
+        }
 
-        ReturnPhaseAfterDiscard = CurrentState.Phase == TurnPhase.Battle
+        ReturnPhaseAfterDiscard = explicitReturnPhase ?? (CurrentState.Phase == TurnPhase.Battle
             ? TurnPhase.Battle
-            : TurnPhase.Action;
+            : TurnPhase.Action);
         CurrentState = TurnPhaseStateFactory.Get(TurnPhase.DiscardPending);
     }
 
@@ -240,8 +244,9 @@ public sealed class TurnManager
         TurnNumber = Math.Max(1, turnNumber);
         ActivePlayerId = activePlayerId;
         CurrentState = TurnPhaseStateFactory.Get(phase);
-        ReturnPhaseAfterDiscard = phase == TurnPhase.DiscardPending && returnPhaseAfterDiscard == TurnPhase.Battle
-            ? TurnPhase.Battle
+        ReturnPhaseAfterDiscard = phase == TurnPhase.DiscardPending
+            && returnPhaseAfterDiscard is TurnPhase.Battle or TurnPhase.End
+            ? returnPhaseAfterDiscard
             : TurnPhase.Action;
         TurnStartedAtUtc = turnStartedAtUtc;
         TotalPausedDuration = totalPausedDuration;

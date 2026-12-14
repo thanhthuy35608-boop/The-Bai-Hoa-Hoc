@@ -7,7 +7,7 @@
 ## 1. Tính năng nổi bật (Phiên bản V3)
 - **Dữ liệu chính thức đồng bộ 100% từ Excel:** **224 loại thẻ** (**36** Main Deck + **188** Hợp chất phân loại chất cụ thể: *Oxit axit, Oxit bazơ, Oxit lưỡng tính, Oxit trung tính, Axit, Bazơ, Muối, Hợp chất hữu cơ, Hợp chất vô cơ khác*), **100 câu hỏi Thử Thách THCS**, **11 chủ đề kiến thức**.
 - **Hệ thống Bộ bài 40 lá chuẩn & Tùy chỉnh:** Đúng **32 Nguyên tố + 5 Bài Phép (gồm `CB-∞`) + 3 Bài Bẫy** (0 Hợp chất trong bộ bài chính). Có sẵn **3 bộ bài chuẩn** và **Trình tạo bộ bài tùy chỉnh** kiểm định chặt tỷ lệ và giới hạn bản sao.
-- **Bàn đấu đối xứng 5×2 sáng rõ & Thẻ chuẩn Figma V3 tỷ lệ 5:8:** 5 ô Nguyên tố/Hợp chất + 2 ô Phép/Bẫy dùng chung, giao diện thẻ bài sáng chuẩn **MIND DUEL · V3 IDENTITY SYSTEM** (6 màu viền họ thẻ, 6 dải nhấn phân nhóm Hợp chất, huy hiệu cấp I–III, ATK/DEF nổi bật), luật **rút bù tức thì luôn đủ 5 lá trên tay** kết hợp **mức trần tối đa 6 lá (`Max = 6`)** (tự động kích hoạt pha **Bỏ bài thừa `DiscardPending`** nếu kỹ năng, hiệu ứng Công – Thủ hoặc phần thưởng đẩy tay > 6 lá, bắt buộc chọn bỏ đến khi còn 6 lá), hiệu ứng Phép/Bẫy trực tiếp trên sân và thanh thông báo giao chiến gọn không chặn thao tác.
+- **Bàn đấu đối xứng 5×2 sáng rõ & Thẻ chuẩn Figma V3 tỷ lệ 5:8:** 5 ô Nguyên tố/Hợp chất + 2 ô Phép/Bẫy dùng chung, giao diện thẻ bài sáng chuẩn **MIND DUEL · V3 IDENTITY SYSTEM** (6 màu viền họ thẻ, 6 dải nhấn phân nhóm Hợp chất, huy hiệu cấp I–III, ATK/DEF nổi bật), luật **rút bù tức thì về 5 lá trong lượt + phát thêm +1 lá bài sau mỗi lượt đánh** kết hợp **mức trần tối đa 6 lá (`Max = 6`)** (tự động kích hoạt ngay pha **Bỏ bài thừa `DiscardPending`** trước khi chuyển lượt hoặc giữa lượt nếu tay > 6 lá, người chơi chọn bỏ vào Mộ hoặc xác nhận lá cũ nhất được hệ thống đề xuất đến khi còn 6 lá), hiệu ứng Phép/Bẫy trực tiếp trên sân và thanh thông báo giao chiến gọn không chặn thao tác.
 - **Tổng hợp Hợp chất chọn nguyên liệu trước (Material-First):** Chọn nguyên tố → kiểm tra phản ứng → hỗ trợ nhiều sản phẩm hợp lệ từ cùng nguyên liệu (`Fe + O` → chọn `FeO` hoặc `Fe₂O₃`; `Fe + O + CB-∞` → `Fe₃O₄`). **AI Cơ bản** bật gợi ý cho người mới; **Thử thách AI & Online** tắt gợi ý tự động.
 - **Bộ sưu tập Khám phá 188 Hợp chất:** Khởi đầu khóa 100% (ẩn danh tính & chỉ số), tự động **mở khóa vĩnh viễn** theo từng tài khoản khi tổng hợp thành công lần đầu.
 - **3 Chế độ chơi thực chất & Cấu hình thời gian:** Đấu nhanh Online 1v1, Phòng riêng (mã 6 ký tự), Luyện AI (Cơ bản / Thử thách) với tùy chọn tổng thời gian trận (`Không giới hạn / 15 / 20 / 30 phút`) & thời gian lượt (`30–120s`), cùng nút **Quay lại trận đấu** trên Trang chủ.
@@ -29,11 +29,11 @@ npm.cmd run build
 cd ..\..
 ```
 
-### Bước 2: Chạy toàn bộ 57 Automated Tests
+### Bước 2: Chạy toàn bộ 58 Automated Tests
 ```powershell
 dotnet test ChemistryCardGame.sln
 ```
-- `ChemistryCardGame.Core.Tests`: **38/38 PASS**
+- `ChemistryCardGame.Core.Tests`: **39/39 PASS**
 - `ChemistryCardGame.Application.Tests`: **5/5 PASS**
 - `ChemistryCardGame.IntegrationTests`: **14/14 PASS**
 

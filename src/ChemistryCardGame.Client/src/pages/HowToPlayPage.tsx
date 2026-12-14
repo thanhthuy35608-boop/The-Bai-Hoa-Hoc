@@ -49,7 +49,7 @@ export function HowToPlayPage() {
           </div>
           <div className="stat-tile">
             <div className="stat-value" style={{ color: 'var(--hud-rank-gold)' }}>Max 6 Lá</div>
-            <div className="stat-label">11. Rút bù đủ 5 lá · Trần 6 lá (Bỏ bài thừa)</div>
+            <div className="stat-label">11. Rút bù 5 · +1 cuối lượt · Trần 6 lá</div>
           </div>
         </div>
       </div>
@@ -91,7 +91,7 @@ export function HowToPlayPage() {
               <strong>Bước 2 — Pha Chiến đấu (từ Lượt 2):</strong> Người đi trước không tấn công ở Lượt 1. Từ Lượt 2, tấn công tối đa <strong>1 lần / lượt</strong>.
             </li>
             <li>
-              <strong>Bước 3 — Rút bù tức thì &amp; Kết lượt:</strong> Ngay sau mỗi lần đặt bài, kích hoạt Phép, úp Bẫy hoặc Tổng hợp (và cả khi bấm <strong>Kết lượt</strong>), hệ thống tự động <strong>rút bù tức thì từ Bộ bài chính để tay bài luôn đủ đúng 5 lá</strong> (chỉ dừng khi cạn Bộ bài chính)!
+              <strong>Bước 3 — Rút bù 5 lá, Phát +1 lá cuối lượt &amp; Bỏ bài thừa:</strong> Trong lượt, ngay khi tay &lt; 5 lá hệ thống tự động rút bù về đủ <strong>5 lá</strong>. Khi bấm <strong>Kết lượt</strong> (sau mỗi lượt đánh), hệ thống <strong>phát thêm +1 lá bài</strong> từ Bộ bài chính — nếu tay vượt quá <strong>6 lá</strong>, pha <strong>Bỏ bài thừa</strong> kích hoạt ngay lập tức (chọn bỏ vào Mộ hoặc xác nhận lá cũ nhất được hệ thống đề xuất) trước khi chuyển lượt!
             </li>
           </ol>
         </div>
@@ -147,7 +147,7 @@ export function HowToPlayPage() {
             <h3 className="guide-ex-title">Khám phá Bộ sưu tập &amp; Điều kiện chiến thắng</h3>
             <p className="guide-ex-body">
               • <strong>Mở khóa Hợp chất:</strong> 188 hợp chất ban đầu ở trạng thái khóa bí ẩn. Tổng hợp đúng lần đầu tiên sẽ <strong>mở khóa vĩnh viễn</strong> vào Bộ sưu tập!
-              <br />• <strong>Rút bù đủ 5 lá &amp; Mức trần tối đa 6 lá (Max = 6):</strong> Khi đánh bài, dùng Phép/Bẫy hoặc Tổng hợp khiến tay &lt; 5 lá, hệ thống lập tức rút bù từ Main Deck về đủ <strong>5 lá</strong>. Trong ván, nếu người chơi nhận thêm bài từ <strong>kỹ năng</strong> (<em>Điện phân</em>, <em>NaCl</em>...), <strong>hiệu ứng Công – Thủ</strong> hoặc <strong>phần thưởng</strong> khiến số bài <strong>&gt; 6 lá</strong>, hệ thống kích hoạt <strong>pha Bỏ bài thừa (Discard Phase)</strong>, bắt buộc chọn bỏ cho đến khi còn <strong>6 lá</strong> (gợi ý lá cũ nhất, chỉ tự bỏ nếu hết giờ lượt).
+              <br />• <strong>Rút bù 5 lá, +1 lá cuối lượt &amp; Mức trần 6 lá (Max = 6):</strong> Trong lượt luôn rút bù về đủ <strong>5 lá</strong> khi thiếu; <strong>sau mỗi lượt đánh được phát thêm +1 lá bài</strong>. Bất kỳ khi nào lá phát cuối lượt, <strong>kỹ năng</strong> (<em>Điện phân</em>, <em>NaCl</em>...), <strong>hiệu ứng Công – Thủ</strong> hoặc <strong>phần thưởng</strong> khiến số bài <strong>&gt; 6 lá</strong>, hệ thống kích hoạt ngay <strong>pha Bỏ bài thừa (Discard Phase)</strong>: người chơi bắt buộc chọn bỏ vào Mộ hoặc xác nhận <strong>lá cũ nhất do hệ thống đề xuất</strong> (viền vàng) cho đến khi còn <strong>6 lá</strong> (chỉ tự bỏ khi hết giờ lượt).
               <br />• <strong>Thắng / Thua / Xếp hạng:</strong> Hạ LP đối thủ về 0 là thắng ngay; nếu hết giờ hoặc hết bộ bài thì so LP cao hơn. Elo BXH chỉ tính ở chế độ Online (Đồng III → Giáo Sư).
             </p>
           </div>

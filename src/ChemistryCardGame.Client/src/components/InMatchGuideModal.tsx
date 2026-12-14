@@ -17,10 +17,12 @@ export function InMatchGuideModal({ open, onClose }: { open: boolean; onClose: (
           <div className="lab-panel" style={{ padding: 12 }}>
             <strong style={{ color: 'var(--cat-element)' }}>1. Cấu trúc bộ bài, phát bài &amp; sân đấu:</strong> Bộ bài thi đấu gồm{' '}
             <strong>40 lá chuẩn (32 Nguyên tố + 5 Bài Phép/CB-∞ + 3 Bài Bẫy)</strong>. Mỗi bên khởi đầu <strong>5 lá</strong>,{' '}
-            <strong>rút bù tức thì ngay sau mỗi lần đặt bài, dùng Phép/Bẫy hoặc Tổng hợp để luôn đủ 5 lá</strong>.{' '}
-            <strong>Mức trần tay bài là 6 lá (Max = 6):</strong> nếu nhận thêm bài từ kỹ năng, hiệu ứng Công – Thủ hoặc
-            phần thưởng khiến số bài <strong>&gt; 6 lá</strong>, hệ thống kích hoạt <strong>pha Bỏ bài thừa (Discard Phase)</strong>,
-            bắt buộc chọn bỏ cho đến khi còn <strong>6 lá</strong>. Sân đấu gồm{' '}
+            <strong>rút bù tức thì về đủ 5 lá</strong> khi thiếu trong lượt và{' '}
+            <strong>được phát thêm +1 lá bài sau mỗi lượt đánh</strong>.{' '}
+            <strong>Mức trần tay bài là 6 lá (Max = 6):</strong> nếu lá phát cuối lượt, kỹ năng, hiệu ứng Công – Thủ hoặc
+            phần thưởng khiến số bài <strong>&gt; 6 lá</strong>, hệ thống kích hoạt ngay{' '}
+            <strong>pha Bỏ bài thừa (Discard Phase)</strong> — bắt buộc chọn bỏ vào Mộ hoặc xác nhận lá cũ nhất được hệ
+            thống đề xuất cho đến khi còn <strong>6 lá</strong>. Sân đấu gồm{' '}
             <strong>5 ô Nguyên tố/Hợp chất</strong> và <strong>2 ô Phép/Bẫy</strong>; Đấu nhanh 1v1 cố định <strong>60s/lượt</strong>.
           </div>
 

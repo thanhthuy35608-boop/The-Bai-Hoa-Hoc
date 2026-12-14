@@ -223,7 +223,8 @@ public sealed class MatchSession
             SuggestedDiscardCardInstanceId: suggestedDiscardId,
             LastEffectVisual: LastEffectVisual,
             NewlyUnlockedCardCodes: newlyUnlocked?.ToList() ?? new List<string>(),
-            OpponentReconnectRemainingSeconds: oppReconnectRem);
+            OpponentReconnectRemainingSeconds: oppReconnectRem,
+            PendingEndTurnAfterDiscard: excessHand > 0 && Turn.ReturnPhaseAfterDiscard == TurnPhase.End);
     }
 
     public MatchSaveStateDto ExportSaveState(Guid saveId, Guid ownerPlayerId, string saveName, DateTime utcNow)

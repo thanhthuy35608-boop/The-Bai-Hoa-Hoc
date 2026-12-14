@@ -870,10 +870,10 @@ public sealed class Tv1GameplayUnitTests
         Assert.Equal(5, session.Player1.Hand.Count);
         Assert.Equal(p1DeckStart - 4, session.Player1.MainDeck.Count);
 
-        // 4. Kết lượt khi tay đã đủ 5 lá -> KHÔNG rút thừa, giữ đúng 5 lá và MainDeck không giảm thêm
+        // 4. Kết lượt khi tay đang có 5 lá -> phát thêm +1 lá cuối lượt thành 6 lá (<= mức trần 6), chuyển lượt ngay sang P2
         engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p1), _clock.UtcNow);
-        Assert.Equal(5, session.Player1.Hand.Count);
-        Assert.Equal(p1DeckStart - 4, session.Player1.MainDeck.Count);
+        Assert.Equal(6, session.Player1.Hand.Count);
+        Assert.Equal(p1DeckStart - 5, session.Player1.MainDeck.Count);
         Assert.Equal(p2, session.Turn.ActivePlayerId);
 
         // 5. P2 kích hoạt 1 lá Phép (Đun nóng) -> rút bù TỨC THÌ +1 lá về đúng 5 lá
@@ -883,11 +883,11 @@ public sealed class Tv1GameplayUnitTests
         Assert.Equal(5, session.Player2.Hand.Count);
         Assert.Equal(p2DeckStart - 1, session.Player2.MainDeck.Count);
 
-        // 6. Nếu tay P2 bị thiếu trước khi kết lượt -> cuối lượt vẫn rút bù đảm bảo đủ 5 lá
+        // 6. Nếu tay P2 bị thiếu (3 lá) trước khi kết lượt -> rút bù +2 về 5 lá VÀ phát thêm +1 lá cuối lượt = 6 lá
         TrimHandTo(session, p2, 3);
         engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p2), _clock.UtcNow);
-        Assert.Equal(5, session.Player2.Hand.Count);
-        Assert.Equal(p2DeckStart - 3, session.Player2.MainDeck.Count);
+        Assert.Equal(6, session.Player2.Hand.Count);
+        Assert.Equal(p2DeckStart - 4, session.Player2.MainDeck.Count);
     }
 
     [Fact]
@@ -958,12 +958,95 @@ public sealed class Tv1GameplayUnitTests
         Assert.Throws<MatchRuleViolationException>(() =>
             engine.ExecuteCommand(restored, new PlayElementCommand(Guid.NewGuid(), p2, elInHand.InstanceId, BattlePosition.Attack, null), _clock.UtcNow));
 
-        // 4. Nếu P1 nhận thêm bài vượt 6 lá trong lượt của P2 -> ngay khi P2 kết thúc lượt, P1 vào ngay DiscardPending!
+        // 4. Nếu P1 nhận thêm bài vượt 6 lá trong lượt của P2 -> ngay khi P2 kết lượt (và bỏ xong bài thừa cuối lượt của P2 nếu có), P1 vào ngay DiscardPending!
         GiveHandCard(restored, p1, "HC22-001"); // P1 từ 6 -> 7 lá
         Assert.Equal(7, restored.Player1.Hand.Count);
         engine.ExecuteCommand(restored, new EndTurnCommand(Guid.NewGuid(), p2), _clock.UtcNow);
+        // P2 đang 6 lá nhận +1 lá cuối lượt -> 7 lá -> P2 bỏ 1 lá về 6 để hoàn tất chuyển lượt sang P1
+        Assert.Equal(p2, restored.Turn.ActivePlayerId);
+        Assert.Equal(TurnPhase.DiscardPending, restored.Turn.CurrentState.Phase);
+        engine.ExecuteCommand(restored, new DiscardCardCommand(Guid.NewGuid(), p2, restored.Player2.Hand[0].InstanceId), _clock.UtcNow);
+        Assert.Equal(6, restored.Player2.Hand.Count);
+
         Assert.Equal(p1, restored.Turn.ActivePlayerId);
         Assert.Equal(TurnPhase.DiscardPending, restored.Turn.CurrentState.Phase);
         Assert.Equal(1, restored.ToSnapshotFor(p1, _clock.UtcNow, engine.SynthesisResolver).ExcessHandCount);
+    }
+
+    [Fact]
+    public void UT_TV1_26_EndOfTurnPlusOneCard_TriggersImmediateDiscardPhaseAbove6_SuggestsOldest_AndAdvancesOnConfirmOrTimeout()
+    {
+        var (engine, session, _, p1, p2) = CreateTestMatch();
+        var p1DeckStart = session.Player1.MainDeck.Count;
+
+        // 1. P1 đang có 5 lá -> kết lượt -> phát +1 lá thành 6 lá (<= 6) -> chuyển lượt ngay sang P2
+        engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p1), _clock.UtcNow);
+        Assert.Equal(6, session.Player1.Hand.Count);
+        Assert.Equal(p1DeckStart - 1, session.Player1.MainDeck.Count);
+        Assert.Equal(p2, session.Turn.ActivePlayerId);
+        Assert.Equal(2, session.Turn.TurnNumber);
+
+        // P2 kết lượt với 5 lá -> nhận +1 lá thành 6 lá -> chuyển lượt về P1 (Lượt 3, P1 đang có 6 lá)
+        engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p2), _clock.UtcNow);
+        Assert.Equal(6, session.Player2.Hand.Count);
+        Assert.Equal(p1, session.Turn.ActivePlayerId);
+        Assert.Equal(3, session.Turn.TurnNumber);
+
+        // 2. P1 kết lượt khi đang có 6 lá -> phát +1 lá thành 7 lá (> 6) -> kích hoạt NGAY pha Bỏ bài thừa trước khi chuyển lượt!
+        var p1DeckBeforeEnd = session.Player1.MainDeck.Count;
+        var oldestP1Card = session.Player1.GetOldestHandCard()!;
+        engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p1), _clock.UtcNow);
+
+        Assert.Equal(p1, session.Turn.ActivePlayerId); // Chưa chuyển lượt sang P2
+        Assert.Equal(3, session.Turn.TurnNumber);
+        Assert.Equal(7, session.Player1.Hand.Count);
+        Assert.Equal(p1DeckBeforeEnd - 1, session.Player1.MainDeck.Count);
+        Assert.Equal(TurnPhase.DiscardPending, session.Turn.CurrentState.Phase);
+        Assert.Equal(TurnPhase.End, session.Turn.ReturnPhaseAfterDiscard);
+
+        var snap = session.ToSnapshotFor(p1, _clock.UtcNow, engine.SynthesisResolver);
+        Assert.Equal(6, snap.HandLimit);
+        Assert.Equal(1, snap.ExcessHandCount);
+        Assert.True(snap.PendingEndTurnAfterDiscard);
+        Assert.Equal(oldestP1Card.InstanceId, snap.SuggestedDiscardCardInstanceId);
+
+        // Chặn mọi lệnh khác (như kết lượt lại hoặc đặt bài) khi chưa xác nhận bỏ bài thừa
+        Assert.Throws<MatchRuleViolationException>(() =>
+            engine.ExecuteCommand(session, new EndTurnCommand(Guid.NewGuid(), p1), _clock.UtcNow));
+
+        // 3. Lưu & nạp lại trong pha Bỏ bài thừa cuối lượt -> bảo toàn PendingEndTurnAfterDiscard
+        var saved = session.ExportSaveState(Guid.NewGuid(), p1, "EndTurnDiscardSave", _clock.UtcNow);
+        var restored = MatchSession.RestoreFromSaveState(saved, _deck, _rules);
+        Assert.Equal(TurnPhase.DiscardPending, restored.Turn.CurrentState.Phase);
+        Assert.Equal(TurnPhase.End, restored.Turn.ReturnPhaseAfterDiscard);
+        Assert.True(restored.ToSnapshotFor(p1, _clock.UtcNow, engine.SynthesisResolver).PendingEndTurnAfterDiscard);
+
+        // 4. P1 xác nhận bỏ lá cũ nhất được hệ thống đề xuất -> vào Mộ, tay còn 6 lá, TỰ ĐỘNG chuyển lượt sang P2 (KHÔNG rút thêm lá thứ 2!)
+        var restoredDeckCount = restored.Player1.MainDeck.Count;
+        var suggestedId = restored.ToSnapshotFor(p1, _clock.UtcNow, engine.SynthesisResolver).SuggestedDiscardCardInstanceId!.Value;
+        engine.ExecuteCommand(restored, new DiscardCardCommand(Guid.NewGuid(), p1, suggestedId), _clock.UtcNow);
+
+        Assert.Equal(6, restored.Player1.Hand.Count);
+        Assert.Equal(restoredDeckCount, restored.Player1.MainDeck.Count); // Không phát thêm lá thứ 2
+        Assert.Contains(restored.Player1.Graveyard, c => c.InstanceId == suggestedId);
+        Assert.Equal(p2, restored.Turn.ActivePlayerId);
+        Assert.Equal(4, restored.Turn.TurnNumber);
+        Assert.Equal(TurnPhase.Action, restored.Turn.CurrentState.Phase);
+
+        // 5. P2 đang có 6 lá -> bấm Kết lượt vào DiscardPending cuối lượt (7 lá) rồi HẾT GIỜ LƯỢT -> tự bỏ lá cũ nhất về 6 & chuyển lượt không phát trùng
+        var p2DeckBefore = restored.Player2.MainDeck.Count;
+        var p2Oldest = restored.Player2.GetOldestHandCard()!;
+        engine.ExecuteCommand(restored, new EndTurnCommand(Guid.NewGuid(), p2), _clock.UtcNow);
+        Assert.Equal(7, restored.Player2.Hand.Count);
+        Assert.Equal(p2DeckBefore - 1, restored.Player2.MainDeck.Count);
+        Assert.Equal(TurnPhase.DiscardPending, restored.Turn.CurrentState.Phase);
+
+        _clock.Advance(TimeSpan.FromSeconds(61));
+        Assert.True(engine.ProcessTimeouts(restored, _clock.UtcNow));
+        Assert.Equal(6, restored.Player2.Hand.Count);
+        Assert.Equal(p2DeckBefore - 1, restored.Player2.MainDeck.Count); // Không phát trùng khi timeout
+        Assert.Contains(p2Oldest, restored.Player2.Graveyard);
+        Assert.Equal(p1, restored.Turn.ActivePlayerId);
+        Assert.Equal(5, restored.Turn.TurnNumber);
     }
 }

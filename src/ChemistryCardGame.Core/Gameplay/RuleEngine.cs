@@ -7,7 +7,7 @@ namespace ChemistryCardGame.Core.Gameplay;
 
 /// <summary>
 /// Bộ máy Luật chơi Trung tâm (TV1 — Pure C# Core, Authoritative).
-/// Điều phối Command → State Guard → Resolvers → Always-5 Refill + Max-6 Hand Cap (pha Bỏ bài thừa DiscardPending khi > 6 lá) → Win Condition → Domain Events (Observer).
+/// Điều phối Command → State Guard → Resolvers → Always-5 Refill + End-of-Turn +1 Card + Max-6 Hand Cap (DiscardPending khi > 6 lá) → Win Condition → Domain Events (Observer).
 /// </summary>
 public sealed class RuleEngine
 {
@@ -205,7 +205,10 @@ public sealed class RuleEngine
         var actor = session.GetPlayer(cmd.ActorPlayerId);
         if (actor.Hand.Count <= session.Rules.MaxHandSize)
         {
-            session.Turn.ExitDiscardPending();
+            if (session.Turn.ReturnPhaseAfterDiscard == TurnPhase.End)
+                CompleteTurnAdvanceAfterDraw(session, utcNow, timedOut: false, refilledCount: 0, endTurnBonusDrawn: false, afterEndTurnDiscard: true);
+            else
+                session.Turn.ExitDiscardPending();
             throw new MatchRuleViolationException($"Bài trên tay hiện không vượt quá mức trần {session.Rules.MaxHandSize} lá.");
         }
 
@@ -220,7 +223,16 @@ public sealed class RuleEngine
         session.AppendLog(actor.PlayerId, "DiscardCard", summary, utcNow);
 
         if (actor.Hand.Count <= session.Rules.MaxHandSize)
-            session.Turn.ExitDiscardPending();
+        {
+            if (session.Turn.ReturnPhaseAfterDiscard == TurnPhase.End)
+            {
+                CompleteTurnAdvanceAfterDraw(session, utcNow, timedOut: false, refilledCount: 0, endTurnBonusDrawn: false, afterEndTurnDiscard: true);
+            }
+            else
+            {
+                session.Turn.ExitDiscardPending();
+            }
+        }
     }
 
     internal void ExecutePlayElement(MatchSession session, PlayElementCommand cmd, DateTime utcNow)
@@ -769,33 +781,100 @@ public sealed class RuleEngine
     private void FinishCurrentTurnAndAdvance(MatchSession session, DateTime utcNow, bool timedOut)
     {
         var current = session.GetPlayer(session.Turn.ActivePlayerId);
+
+        // Nếu đang ở pha Bỏ bài thừa cuối lượt (đã nhận +1 lá cuối lượt trước đó) và hết giờ -> hoàn tất chuyển lượt ngay, không phát thêm lá thứ 2
+        if (session.Turn.CurrentState.Phase == TurnPhase.DiscardPending
+            && session.Turn.ReturnPhaseAfterDiscard == TurnPhase.End)
+        {
+            CompleteTurnAdvanceAfterDraw(session, utcNow, timedOut, refilledCount: 0, endTurnBonusDrawn: false, afterEndTurnDiscard: true);
+            return;
+        }
+
+        // 1. Bảo đảm người vừa kết thúc lượt không dưới mức tay chuẩn 5 lá (nếu tay < 5 mà hết Main Deck -> xử DeckOut)
+        var refilledCount = RefillHandToTarget(session, current, utcNow, triggerDeckOutOnEmpty: true);
+        if (session.Status == MatchStatus.Finished)
+            return;
+
+        // 2. Luật bổ sung: sau mỗi lượt đánh, phát thêm ngay +1 lá bài từ Main Deck cho người chơi vừa kết thúc lượt
+        var endTurnDrawn = current.DrawTopCard();
+        if (endTurnDrawn is null)
+        {
+            ResolveDeckOutWinner(session, current, utcNow);
+            return;
+        }
+
+        // 3. Nếu lá phát thêm làm tay bài vượt quá mức trần 6 lá -> kích hoạt ngay pha Bỏ bài thừa trước khi chuyển lượt
+        if (current.Hand.Count > session.Rules.MaxHandSize)
+        {
+            if (timedOut)
+            {
+                while (current.Hand.Count > session.Rules.MaxHandSize)
+                {
+                    var oldest = current.GetOldestHandCard();
+                    if (oldest is null) break;
+                    current.SendToGraveyard(oldest);
+                    session.AppendLog(current.PlayerId, "TimeoutDiscard",
+                        $"Hết giờ lượt sau khi phát +1 lá cuối lượt — hệ thống tự bỏ lá cũ nhất {oldest.Definition.Name} ({oldest.Definition.Formula}) để giữ đúng mức trần {session.Rules.MaxHandSize} lá.",
+                        utcNow);
+                }
+            }
+            else
+            {
+                session.Turn.EnterDiscardPending(TurnPhase.End);
+                var excess = current.Hand.Count - session.Rules.MaxHandSize;
+                var summary = $"{current.DisplayName} kết thúc lượt và được phát thêm +1 lá bài ({current.Hand.Count}/{session.Rules.MaxHandSize} lá) — kích hoạt pha Bỏ bài thừa: chọn bỏ {excess} lá vào Mộ (hoặc xác nhận lá cũ nhất được hệ thống đề xuất) để hoàn tất chuyển lượt.";
+                session.AppendLog(current.PlayerId, "DiscardPhaseTriggered", summary, utcNow);
+                return;
+            }
+        }
+
+        CompleteTurnAdvanceAfterDraw(session, utcNow, timedOut, refilledCount, endTurnBonusDrawn: true, afterEndTurnDiscard: false);
+    }
+
+    private void CompleteTurnAdvanceAfterDraw(
+        MatchSession session,
+        DateTime utcNow,
+        bool timedOut,
+        int refilledCount,
+        bool endTurnBonusDrawn,
+        bool afterEndTurnDiscard)
+    {
+        var current = session.GetPlayer(session.Turn.ActivePlayerId);
         var next = session.GetOpponent(session.Turn.ActivePlayerId);
 
         current.TickEndOfTurn(wasActivePlayer: true);
         next.TickEndOfTurn(wasActivePlayer: false);
 
-        // Bảo đảm người vừa kết thúc lượt luôn đủ 5 lá (nếu tay < 5 mà hết Main Deck -> xử DeckOut; nếu tay 5–6 lá thì giữ nguyên)
-        var targetHandSize = GetRefillTargetHandSize(session);
-        var drawnCount = RefillHandToTarget(session, current, utcNow, triggerDeckOutOnEmpty: true);
-        if (session.Status == MatchStatus.Finished)
-            return;
-
-        // Đồng thời đảm bảo người nhận lượt tới cũng đủ 5 lá nếu trước đó bị giảm tay bài
+        // Bảo đảm người nhận lượt tới đủ tối thiểu 5 lá nếu trước đó bị giảm tay bài
         RefillHandToTarget(session, next, utcNow, triggerDeckOutOnEmpty: false);
 
         session.Turn.AdvanceTurn(next.PlayerId, utcNow);
         next.StartNewTurnReset();
         current.ResetOpponentTurnDefenses();
 
+        var targetHandSize = GetRefillTargetHandSize(session);
         var prefix = timedOut ? $"Hết {session.Rules.TurnTimeLimitSeconds} giây — tự động chuyển lượt. " : "";
-        var drawDesc = drawnCount > 0
-            ? $"và rút bù +{drawnCount} thẻ để đủ {targetHandSize} lá trên tay"
-            : $"(tay bài hiện có {current.Hand.Count} lá)";
+        string drawDesc;
+        if (afterEndTurnDiscard)
+        {
+            drawDesc = $"sau khi hoàn tất bỏ bài thừa (tay còn {current.Hand.Count}/{session.Rules.MaxHandSize} lá)";
+        }
+        else if (endTurnBonusDrawn)
+        {
+            drawDesc = refilledCount > 0
+                ? $"rút bù +{refilledCount} lá về {targetHandSize} và nhận thêm +1 lá cuối lượt (tay hiện có {current.Hand.Count}/{session.Rules.MaxHandSize} lá)"
+                : $"và nhận thêm +1 lá bài cuối lượt (tay hiện có {current.Hand.Count}/{session.Rules.MaxHandSize} lá)";
+        }
+        else
+        {
+            drawDesc = $"(tay hiện có {current.Hand.Count}/{session.Rules.MaxHandSize} lá)";
+        }
+
         var summary = $"{prefix}{current.DisplayName} kết thúc lượt {drawDesc}. Bắt đầu Lượt {session.Turn.TurnNumber}: lượt của {next.DisplayName}.";
         session.AppendLog(current.PlayerId, timedOut ? "TurnTimeout" : "EndTurn", summary, utcNow);
         _events.Publish(new TurnChangedEvent(Guid.NewGuid(), session.MatchId, session.Turn.TurnNumber, next.PlayerId, TurnPhase.Action, utcNow, summary));
 
-        // Nếu người nhận lượt đang vượt quá mức trần 6 lá trên tay (do kỹ năng, hiệu ứng Công – Thủ hoặc phần thưởng) -> kích hoạt pha DiscardPending
+        // Nếu người nhận lượt đang vượt quá mức trần 6 lá trên tay (do hiệu ứng từ lượt trước) -> kích hoạt pha DiscardPending
         EnforceHandLimitAfterStateChange(session, next, utcNow);
     }
 

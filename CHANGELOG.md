@@ -2,10 +2,11 @@
 
 ## [3.1.1] — 2026-12-14
 
-### Cập nhật luật Mức trần tay bài (Max = 6) & Pha Bỏ bài thừa (Discard Phase)
-- Cập nhật `data/rules_v2_2.json`, `GameRulesConfig.MaxHandSize = 6` và `MatchSnapshotDto.HandLimit = 6` trong khi giữ nguyên tay bài khởi đầu và rút bù tức thì về **5 lá** (`StartingHandSize = 5`).
-- Trong ván, tay bài **6 lá** được phép giữ hợp lệ (vd nhận +1 lá từ `NaCl` hoặc `Điện phân`); nếu kỹ năng, hiệu ứng Công – Thủ hoặc phần thưởng đẩy số bài **> 6 lá**, `RuleEngine` lập tức kích hoạt pha **Bỏ bài thừa (`TurnPhase.DiscardPending`)**, khóa mọi thao tác khác và bắt buộc chọn bỏ cho đến khi còn **6 lá** (bảo toàn pha quay về `Action` hoặc `Battle` sau khi bỏ xong; tự bỏ lá cũ nhất về 6 lá nếu hết giờ lượt).
-- Đồng bộ giao diện `MatchArenaPage` (modal pha Bỏ bài thừa, phím tắt `1–6` và `1–9` khi bỏ bài thừa), các modal hướng dẫn, `GAME_RULES.md`, `README.md` và bộ kiểm thử tự động.
+### Cập nhật luật Mức trần tay bài (Max = 6), Phát +1 lá sau mỗi lượt đánh & Pha Bỏ bài thừa
+- Cập nhật `data/rules_v2_2.json`, `GameRulesConfig.MaxHandSize = 6` và `MatchSnapshotDto` (`HandLimit = 6`, `PendingEndTurnAfterDiscard`) trong khi giữ nguyên tay bài khởi đầu và rút bù tức thì về **5 lá** (`StartingHandSize = 5`).
+- **Luật bổ sung phát +1 lá cuối lượt:** Sau mỗi lượt đánh (`EndTurn` / hết giờ lượt), người chơi vừa đánh được phát thêm **+1 lá bài** từ Main Deck (xử `DeckOut` nếu cạn Main Deck). Nếu lá phát thêm làm tay bài **> 6 lá**, hệ thống **kích hoạt ngay pha Bỏ bài thừa (`DiscardPending`) trước khi chuyển lượt** (bắt buộc chọn bỏ vào Mộ hoặc xác nhận lá cũ nhất được hệ thống đề xuất đến khi còn 6 lá rồi tự động hoàn tất chuyển lượt; hết giờ lượt tự bỏ lá cũ nhất về 6 lá mà không phát trùng).
+- Giữa lượt, tay bài **6 lá** được phép giữ hợp lệ (vd nhận +1 lá từ `NaCl` hoặc `Điện phân`); nếu kỹ năng, hiệu ứng Công – Thủ hoặc phần thưởng đẩy số bài **> 6 lá**, `RuleEngine` lập tức kích hoạt pha **Bỏ bài thừa (`TurnPhase.DiscardPending`)**, khóa mọi thao tác khác cho đến khi còn **6 lá** (bảo toàn pha quay về `Action`, `Battle` hoặc `End` cả qua Save/Load).
+- Đồng bộ giao diện `MatchArenaPage` (modal pha Bỏ bài thừa hiển thị rõ trạng thái cuối lượt, nút chọn nhanh lá cũ nhất đề xuất, phím tắt `1–6` và `1–9` khi bỏ bài thừa), các modal hướng dẫn, `GAME_RULES.md`, `README.md` và bộ kiểm thử tự động.
 
 ## [3.1.0] — 2026-12-11
 

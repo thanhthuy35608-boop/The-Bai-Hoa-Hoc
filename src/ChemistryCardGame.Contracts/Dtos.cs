@@ -428,7 +428,8 @@ public sealed record MatchSnapshotDto(
     Guid? SuggestedDiscardCardInstanceId = null,
     EffectVisualDto? LastEffectVisual = null,
     IReadOnlyList<string>? NewlyUnlockedCardCodes = null,
-    int? OpponentReconnectRemainingSeconds = null);
+    int? OpponentReconnectRemainingSeconds = null,
+    bool PendingEndTurnAfterDiscard = false);
 
 public sealed record CommandRequestDto
 {
